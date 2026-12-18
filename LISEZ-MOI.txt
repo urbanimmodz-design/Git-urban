@@ -1,0 +1,3 @@
+Mettez ici vos photos (JPG, environ 1200 px de large, moins de 400 Ko chacune).
+Ensuite ajoutez leur nom dans biens.js, champ photos.
+Exemple : photos:['photos/f4-salon.jpg']

@@ -1,0 +1,462 @@
+<title>Urban Immo</title>
+<meta name="claude:search" content="Site d'une page d'un conseiller immobilier à Alger : catalogue de biens avec filtres (type, budget, pièces, commodités), avantages des quartiers, formulaire de demande de visite envoyé par WhatsApp, contacts, Facebook, Instagram et TikTok. Style vert forêt, crème et or. Landing page immobilière.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Montserrat:wght@500;800&display=swap">
+<style>
+/* Concept : une seule page, hero vert profond puis fond clair ; cartes de biens à filtres, bandeau « pills » repris de la carte de visite. */
+:root{
+  --green:#1E4630; --green-d:#12301F; --green-l:#2B5A41;
+  --gold:#BA985C; --gold-d:#8A6C36;
+  --cream:#E8DDC9; --ivory:#F6F1E7;
+  --bg:#F6F1E7; --surface:#FFFFFF; --surface-2:#EFE7D6; --fg:#1B2A22; --muted:#55645A; --line:#DDD2BC;
+  --accent:#1E4630; --on-accent:#F6F1E7; --gold-text:#8A6C36; --chip:#E8DDC9;
+  --serif:'Cardo',Georgia,serif; --sans:'DM Sans',system-ui,sans-serif; --logo:'Montserrat','DM Sans',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E2016; --surface:#163122; --surface-2:#1B3B29; --fg:#EFE7D6; --muted:#B5BFB4; --line:#2C4A38;
+  --accent:#BA985C; --on-accent:#12301F; --gold-text:#D2B073; --chip:#22442F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E2016; --surface:#163122; --surface-2:#1B3B29; --fg:#EFE7D6; --muted:#B5BFB4; --line:#2C4A38;
+  --accent:#BA985C; --on-accent:#12301F; --gold-text:#D2B073; --chip:#22442F; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+svg.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.f{width:1.25em;height:1.25em;fill:currentColor;flex:none}
+
+/* Logo */
+.logo{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:var(--gold)}
+.logo svg{width:46px;height:auto;flex:none}
+.logo .wm{display:flex;flex-direction:column;font-family:var(--logo);line-height:1}
+.logo .u{font-weight:800;font-size:25px;letter-spacing:.14em;margin-right:-.14em}
+.logo .im{display:flex;justify-content:space-between;font-weight:500;font-size:14px;margin-top:5px;margin-right:.0em}
+
+/* Hero */
+.hero{background:linear-gradient(150deg,var(--green-l) 0%,var(--green) 45%,var(--green-d) 100%);color:var(--ivory);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:-28px;bottom:64px;width:40px;height:120px;border-radius:20px;background:var(--gold)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px}
+.nav{display:none;gap:26px;font-size:15px;font-weight:500}
+.nav a{text-decoration:none;opacity:.92}
+.nav a:hover{color:var(--gold);opacity:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font:700 15px/1 var(--sans);text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:var(--green-d)}
+.btn-gold:hover{background:#c9a96d}
+.btn-line{border-color:var(--gold);color:var(--gold);background:transparent}
+.btn-line:hover{background:rgba(186,152,92,.14)}
+.btn-green{background:var(--accent);color:var(--on-accent)}
+.hero-grid{display:grid;gap:36px;padding-block:34px 56px;align-items:center}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:clamp(2.4rem,7.5vw,4.4rem);margin-top:14px}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.lead{max-width:34rem;margin-top:18px;font-size:1.12rem;color:var(--cream)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.points{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;padding:0;list-style:none}
+.points li{display:flex;align-items:center;gap:8px;font-size:14px;padding:8px 14px 8px 12px;border:1px solid rgba(186,152,92,.55);border-radius:999px;color:var(--cream)}
+.points svg{color:var(--gold)}
+.qrcard{justify-self:start;background:var(--cream);color:var(--green-d);border-radius:28px 28px 28px 70px;padding:22px 22px 20px;display:grid;gap:12px;justify-items:center;width:min(100%,260px)}
+.qrcard .q{width:176px;height:176px}
+.qrcard p{font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;text-align:center;line-height:1.5}
+
+/* Sections */
+section{padding-block:64px}
+.sec-head{display:grid;gap:10px;margin-bottom:28px;max-width:40rem}
+.sec-head h2{font-size:clamp(1.9rem,5vw,2.8rem)}
+.sec-head p{color:var(--muted)}
+.sec-head .eyebrow{color:var(--gold-text)}
+
+/* Filters */
+.filters{display:grid;gap:14px;padding:18px;border-radius:24px;background:var(--surface);border:1px solid var(--line)}
+.frow{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label.fl{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+select,input,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:48px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:96px}
+select:focus,input:focus,textarea:focus{border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--fg);font:500 14px var(--sans);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.count{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 14px;color:var(--muted);font-size:15px}
+.reset{background:none;border:0;color:var(--gold-text);font:700 14px var(--sans);cursor:pointer;text-decoration:underline;padding:8px}
+
+/* Listings */
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:26px;overflow:hidden;min-width:0}
+.art{position:relative;aspect-ratio:16/10;background:linear-gradient(150deg,var(--green-l),var(--green-d))}
+.art svg,.art img{display:block;width:100%;height:100%}.art img{object-fit:cover}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs button{padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;width:64px;height:48px;background:none;cursor:pointer}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;top:12px;left:12px;background:var(--cream);color:var(--green-d);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+.tag.ex{left:auto;right:12px;background:rgba(18,48,31,.78);color:var(--cream)}
+.cbody{display:flex;flex-direction:column;gap:12px;padding:18px 18px 20px;flex:1}
+.price{font-family:var(--serif);font-size:1.7rem;font-weight:700;color:var(--gold-text);line-height:1}
+.price small{font:500 14px var(--sans);color:var(--muted)}
+.card h3{font-size:1.28rem;line-height:1.2}
+.loc{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:14.5px}
+.specs{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;font-weight:500;padding-block:10px;border-block:1px solid var(--line)}
+.specs span{white-space:nowrap}
+.am{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}
+.am li{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 10px 5px 8px;border-radius:999px;background:var(--chip)}
+.am svg{color:var(--gold-text)}
+.more{font-size:14.5px;color:var(--muted)}
+.acts{display:flex;gap:10px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.acts .btn{flex:1 1 130px;min-height:46px;padding:0 16px}
+.empty{padding:40px 20px;text-align:center;border:2px dashed var(--line);border-radius:24px;color:var(--muted)}
+
+/* Avantages */
+.adv-wrap{background:var(--green);color:var(--ivory)}
+.adv-wrap .sec-head p{color:var(--cream)}
+.adv-wrap .eyebrow{color:var(--gold)}
+.adv{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.pill{display:flex;align-items:center;gap:16px;padding:16px 20px 16px 16px;background:var(--green-d);border-radius:999px 24px 24px 999px;min-width:0}
+.pill .ic{width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);flex:none}
+.pill .ic svg{width:26px;height:26px}
+.pill b{display:block;font-size:16px;line-height:1.25}
+.pill span{display:block;font-size:13.5px;color:var(--cream);opacity:.88;line-height:1.35;margin-top:2px}
+
+/* Visite */
+.visit{display:grid;gap:28px;align-items:start}
+form.vf{display:grid;gap:14px;padding:22px;border-radius:26px;background:var(--surface);border:1px solid var(--line)}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.err{color:#B3261E;font-size:13.5px;min-height:1em}
+:root[data-theme="dark"] .err{color:#FF9A8F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .err{color:#FF9A8F}}
+.done{display:grid;gap:12px;padding:18px;border-radius:20px;background:var(--surface-2);border:1.5px solid var(--gold)}
+.done pre{margin:0;white-space:pre-wrap;font:14px/1.5 var(--sans);color:var(--fg)}
+.steps{display:grid;gap:14px;padding:0;margin:0;list-style:none}
+.steps li{display:flex;gap:14px;align-items:flex-start}
+.steps .ic{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold-text);flex:none}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:15px}
+
+/* Contact */
+.contact{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.crow{display:flex;align-items:center;gap:16px;padding:14px 18px 14px 14px;background:var(--surface);border:1px solid var(--line);border-radius:999px 26px 26px 999px;min-width:0}
+.crow .ic{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold-text);flex:none}
+.crow .ic svg{width:24px;height:24px}
+.crow small{display:block;color:var(--muted);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.crow strong{font-size:1.15rem;font-weight:500;overflow-wrap:anywhere;user-select:all}
+.crow .cp{margin-left:auto;background:none;border:1.5px solid var(--line);color:var(--fg);border-radius:999px;font:600 13px var(--sans);padding:8px 14px;cursor:pointer;flex:none}
+.social{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.social a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px 0 14px;border-radius:999px;border:1.5px solid var(--gold);text-decoration:none;font-weight:700;font-size:15px;color:var(--fg)}
+.social a:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.social svg{color:var(--gold-text);width:22px;height:22px}
+.social a:hover svg{color:inherit}
+
+footer{background:var(--green-d);color:var(--cream);padding-block:36px calc(36px + 64px);text-align:center}
+footer .wrap{display:grid;gap:14px;justify-items:center}
+footer p{font-size:14px;opacity:.9}
+.wa-float{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 20px;border-radius:999px;background:var(--gold);color:var(--green-d);font:700 15px var(--sans);text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.wa-float svg{width:24px;height:24px}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--green-d);color:var(--cream);padding:10px 18px;border-radius:999px;font-size:14px;z-index:30}
+
+@media (min-width:760px){
+  .nav{display:flex}
+  .hero-grid{grid-template-columns:1.5fr 1fr;padding-block:50px 84px}
+  .qrcard{justify-self:end}
+  .visit{grid-template-columns:1fr 1.1fr;gap:44px}
+  section{padding-block:84px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <a class="logo" href="#top" aria-label="Urban Immo, accueil">
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="12,44 50,14 88,44"/><path d="M29 52 V64 a21 21 0 0 0 42 0 V52"/><circle cx="50" cy="63" r="5" fill="#E8DDC9" stroke="none"/></svg>
+        <span class="wm"><span class="u">URBAN</span><span class="im"><span>I</span><span>M</span><span>M</span><span>O</span></span></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="#biens">Les biens</a><a href="#avantages">Avantages</a><a href="#visite">Visite</a><a href="#contact">Contact</a>
+      </nav>
+    </div>
+    <div class="hero-grid" id="top">
+      <div>
+        <p class="eyebrow">Conseiller immobilier · Alger</p>
+        <h1>Votre foyer, <em>votre avenir.</em></h1>
+        <p class="lead">Parcourez les biens, comparez les quartiers et choisissez en confiance. Quand un bien vous plaît, réservez votre visite en deux minutes.</p>
+        <div class="cta">
+          <a class="btn btn-gold" href="#biens">Voir les biens</a>
+          <a class="btn btn-line" href="#visite">Réserver une visite</a>
+        </div>
+        <ul class="points">
+          <li><svg class="i" viewBox="0 0 24 24" data-i="tram"></svg>Tramway et métro</li>
+          <li><svg class="i" viewBox="0 0 24 24" data-i="mosquee"></svg>Mosquée proche</li>
+          <li><svg class="i" viewBox="0 0 24 24" data-i="secure"></svg>Résidences sécurisées</li>
+        </ul>
+      </div>
+      <div class="qrcard">
+        <div class="q"><svg viewBox="0 0 174 174" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="6" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="30" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="78" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="138" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="150" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="156" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="162" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="0" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="6" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="6" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="6" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="6" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="6" width="6.4" height="6.4" fill="#12301F"/><rect x="78" y="6" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="6" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="6" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="6" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="6" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="6" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="150" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="156" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="12" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="18" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="18" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="18" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="18" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="18" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="18" width="6.4" height="6.4" fill="#12301F"/><rect x="90" y="18" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="18" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="18" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="18" width="6.4" height="6.4" fill="#12301F"/><rect x="150" y="18" width="6.4" height="6.4" fill="#12301F"/><rect x="156" y="18" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="18" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="150" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="156" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="24" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="30" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="30" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="30" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="30" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="30" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="30" width="6.4" height="6.4" fill="#12301F"/><rect x="78" y="30" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="30" width="6.4" height="6.4" fill="#12301F"/><rect x="90" y="30" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="30" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="30" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="30" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="30" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="6" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="30" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="138" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="150" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="156" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="162" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="36" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="42" width="6.4" height="6.4" fill="#12301F"/><rect x="90" y="42" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="42" width="6.4" height="6.4" fill="#12301F"/><rect x="6" y="48" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="48" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="48" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="48" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="48" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="48" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="48" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="48" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="48" width="6.4" height="6.4" fill="#12301F"/><rect x="126" y="48" width="6.4" height="6.4" fill="#12301F"/><rect x="138" y="48" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="48" width="6.4" height="6.4" fill="#12301F"/><rect x="156" y="48" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="6" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="42" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="126" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="156" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="162" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="54" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="30" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="78" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="90" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="126" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="150" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="60" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="90" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="126" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="138" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="162" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="66" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="72" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="72" width="6.4" height="6.4" fill="#12301F"/><rect x="30" y="72" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="72" width="6.4" height="6.4" fill="#12301F"/><rect x="42" y="72" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="72" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="72" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="72" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="72" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="72" width="6.4" height="6.4" fill="#12301F"/><rect x="138" y="72" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="72" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="6" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="30" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="156" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="162" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="78" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="6" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="42" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="90" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="162" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="84" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="78" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="126" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="138" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="150" y="90" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="96" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="96" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="96" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="96" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="96" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="96" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="96" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="96" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="96" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="96" width="6.4" height="6.4" fill="#12301F"/><rect x="138" y="96" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="6" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="42" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="126" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="156" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="102" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="30" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="138" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="150" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="108" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="42" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="138" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="162" y="114" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="6" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="30" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="90" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="126" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="138" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="120" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="78" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="90" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="156" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="162" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="126" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="6" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="30" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="78" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="90" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="162" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="132" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="138" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="138" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="138" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="138" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="138" width="6.4" height="6.4" fill="#12301F"/><rect x="78" y="138" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="138" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="138" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="138" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="138" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="138" width="6.4" height="6.4" fill="#12301F"/><rect x="150" y="138" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="138" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="126" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="138" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="144" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="150" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="150" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="150" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="150" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="150" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="150" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="150" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="150" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="150" width="6.4" height="6.4" fill="#12301F"/><rect x="138" y="150" width="6.4" height="6.4" fill="#12301F"/><rect x="150" y="150" width="6.4" height="6.4" fill="#12301F"/><rect x="156" y="150" width="6.4" height="6.4" fill="#12301F"/><rect x="162" y="150" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="60" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="78" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="90" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="126" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="156" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="162" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="156" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="48" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="54" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="90" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="138" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="162" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="168" y="162" width="6.4" height="6.4" fill="#12301F"/><rect x="0" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="6" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="12" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="18" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="24" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="30" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="36" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="66" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="72" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="84" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="96" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="102" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="108" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="114" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="120" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="132" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="144" y="168" width="6.4" height="6.4" fill="#12301F"/><rect x="162" y="168" width="6.4" height="6.4" fill="#12301F"/></svg></div>
+        <p>Écrivez-nous<br>sur WhatsApp</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="biens">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Catalogue</p>
+      <h2>Choisissez le bien qui vous ressemble</h2>
+      <p>Filtrez par type, budget, nombre de pièces et par ce qui compte autour : transports, mosquée, calme, sécurité.</p>
+    </div>
+    <div class="filters">
+      <div class="frow">
+        <label class="fl" for="f-type">Type de bien
+          <select id="f-type"><option value="">Tous les types</option><option>Appartement</option><option>Villa</option><option>Terrain</option><option>Local</option></select></label>
+        <label class="fl" for="f-budget">Budget maximum
+          <select id="f-budget"><option value="">Tous les budgets</option><option value="20000000">20 millions DA</option><option value="30000000">30 millions DA</option><option value="50000000">50 millions DA</option><option value="100000000">Plus de 50 millions DA</option></select></label>
+        <label class="fl" for="f-rooms">Pièces (minimum)
+          <select id="f-rooms"><option value="0">Toutes</option><option value="2">2 et plus</option><option value="3">3 et plus</option><option value="4">4 et plus</option><option value="5">5 et plus</option></select></label>
+      </div>
+      <div>
+        <div class="fl" id="am-label" style="margin-bottom:8px">Autour du bien</div>
+        <div class="chips" id="am-chips" role="group" aria-labelledby="am-label"></div>
+      </div>
+    </div>
+    <div class="count"><span id="count" aria-live="polite"></span><button class="reset" id="reset" type="button" hidden>Effacer les filtres</button></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="avantages" class="adv-wrap">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Les avantages de mes biens</p>
+      <h2>Vivre bien, tout de suite</h2>
+      <p>Chaque bien est choisi pour son quotidien : tout est à proximité, le quartier est calme et vous vous sentez en sécurité.</p>
+    </div>
+    <div class="adv" id="adv"></div>
+  </div>
+</section>
+
+<section id="visite">
+  <div class="wrap visit">
+    <div>
+      <div class="sec-head" style="margin-bottom:22px">
+        <p class="eyebrow">Rendez-vous</p>
+        <h2>Réservez votre visite</h2>
+        <p>Dites-moi quel bien vous intéresse et quand vous êtes disponible. Je vous confirme le créneau par WhatsApp.</p>
+      </div>
+      <ol class="steps">
+        <li><span class="ic"><svg class="i" viewBox="0 0 24 24" data-i="home"></svg></span><div><b>Choisissez un bien</b><span>Ou dites-moi simplement ce que vous cherchez.</span></div></li>
+        <li><span class="ic"><svg class="i" viewBox="0 0 24 24" data-i="cal"></svg></span><div><b>Proposez une date</b><span>Matin, après-midi ou soir, selon votre emploi du temps.</span></div></li>
+        <li><span class="ic"><svg class="f" viewBox="0 0 24 24" data-f="whatsapp"></svg></span><div><b>Je confirme sur WhatsApp</b><span>Vous recevez l'adresse exacte et l'heure de la visite.</span></div></li>
+      </ol>
+    </div>
+    <form class="vf" id="vf" name="visite" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="visite">
+      <input type="hidden" name="bien" id="v-bien">
+      <p hidden><label>Ne pas remplir : <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <label class="fl" for="v-name">Votre nom
+        <input id="v-name" name="name" autocomplete="name" placeholder="Nom et prénom" required></label>
+      <div class="err" id="e-name"></div>
+      <label class="fl" for="v-phone">Votre téléphone
+        <input id="v-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05 .. .. .. .." required></label>
+      <div class="err" id="e-phone"></div>
+      <label class="fl" for="v-prop">Bien à visiter
+        <select id="v-prop" name="prop"></select></label>
+      <div class="two">
+        <label class="fl" for="v-date">Date souhaitée
+          <input id="v-date" name="date" type="date" required></label>
+        <label class="fl" for="v-slot">Créneau
+          <select id="v-slot" name="slot"><option>Matin (9h – 12h)</option><option>Après-midi (13h – 17h)</option><option>Soir (17h – 19h)</option></select></label>
+      </div>
+      <div class="err" id="e-date"></div>
+      <label class="fl" for="v-msg">Message (facultatif)
+        <textarea id="v-msg" name="msg" placeholder="Budget, nombre de pièces, quartier souhaité…"></textarea></label>
+      <button class="btn btn-green" type="submit">Préparer ma demande de visite</button>
+      <div id="done" hidden></div>
+    </form>
+  </div>
+</section>
+
+<section id="contact" style="background:var(--surface-2)">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Contact</p>
+      <h2>Parlons de votre projet</h2>
+      <p>Une question sur un bien, un quartier ou un prix ? Appelez ou écrivez, je réponds personnellement.</p>
+    </div>
+    <div class="contact">
+      <div class="crow"><span class="ic"><svg class="f" viewBox="0 0 24 24" data-f="phone"></svg></span><div><small>Téléphone</small><strong>0552 03 46 71</strong></div><a class="btn btn-green" style="min-height:42px;padding:0 16px;margin-left:auto" href="tel:+213552034671">Appeler</a></div>
+      <div class="crow"><span class="ic"><svg class="f" viewBox="0 0 24 24" data-f="whatsapp"></svg></span><div><small>WhatsApp</small><strong>0552 03 46 71</strong></div><a class="btn btn-green" style="min-height:42px;padding:0 16px;margin-left:auto" href="https://wa.me/213552034671" target="_blank" rel="noopener">Écrire</a></div>
+      <div class="crow"><span class="ic"><svg class="f" viewBox="0 0 24 24" data-f="mail"></svg></span><div><small>E-mail</small><strong>urban.immo.dz@gmail.com</strong></div></div>
+      <div class="crow"><span class="ic"><svg class="f" viewBox="0 0 24 24" data-f="pin"></svg></span><div><small>Adresse</small><strong>Bordj El Kifan, Alger</strong></div></div>
+    </div>
+    <div class="social" aria-label="Réseaux sociaux">
+      <a href="https://www.facebook.com/share/1ca7vWaJfa/" target="_blank" rel="noopener"><svg class="f" viewBox="0 0 24 24" data-f="facebook"></svg>Facebook</a>
+      <a href="https://www.instagram.com/urbanimmobilier" target="_blank" rel="noopener"><svg class="f" viewBox="0 0 24 24" data-f="instagram"></svg>Instagram</a>
+      <a href="https://www.tiktok.com/@urban.immobilier6" target="_blank" rel="noopener"><svg class="f" viewBox="0 0 24 24" data-f="tiktok"></svg>TikTok</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Urban Immo, haut de page">
+      <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="12,44 50,14 88,44"/><path d="M29 52 V64 a21 21 0 0 0 42 0 V52"/><circle cx="50" cy="63" r="5" fill="#E8DDC9" stroke="none"/></svg>
+      <span class="wm"><span class="u">URBAN</span><span class="im"><span>I</span><span>M</span><span>M</span><span>O</span></span></span>
+    </a>
+    <p>Votre foyer, votre avenir.</p>
+    <p>Conseiller immobilier · Bordj El Kifan, Alger · © 2026 Urban Immo</p>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/213552034671" target="_blank" rel="noopener"><svg class="f" viewBox="0 0 24 24" data-f="whatsapp"></svg>WhatsApp</a>
+
+<script src="biens.js"></script>
+<script>
+const AM = {
+  tram:['Tramway','<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".7"/><circle cx="15" cy="14" r=".7"/>','Le tramway à pied, sans voiture au quotidien.'],
+  metro:['Métro','<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 16V8l5 6 5-6v8"/>','Une station de métro proche pour rejoindre le centre.'],
+  mosquee:['Mosquée','<path d="M5 21V12a7 7 0 0 1 14 0v9M12 5V2M3 21h18"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>','La mosquée à quelques minutes à pied.'],
+  vue:['Vue dégagée','<circle cx="12" cy="12" r="3.2"/><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/>','Du ciel, de la lumière et pas de vis-à-vis.'],
+  calme:['Quartier calme','<path d="M12 21v-7"/><path d="M12 14c-4 0-6-3-6-6 4 0 6 2 6 6zM12 12c0-3 2-6 6-6 0 3-2 6-6 6z"/>','Des rues tranquilles, le bon endroit pour se reposer.'],
+  cloture:['Clôturé','<path d="M4 21V9l2-2 2 2v12M10 21V9l2-2 2 2v12M16 21V9l2-2 2 2v12M3 14h18"/>','Résidence ou propriété entièrement clôturée.'],
+  secure:['Sécurisé','<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5L15.5 10"/>','Accès contrôlé et gardiennage pour votre tranquillité.'],
+  commerces:['Commerces','<path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>','Marché, boulangerie et pharmacie à pied.'],
+  ecoles:['Écoles','<path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11.5V16c3 2.5 9 2.5 12 0v-4.5"/>','Crèche, école et lycée à proximité.'],
+  parking:['Parking','<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9.5 17V7.5h3.2a2.6 2.6 0 0 1 0 5.2H9.5"/>','Place de parking ou garage pour votre véhicule.']
+};
+const EXTRA = {
+  home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
+};
+const GLYPH = {"facebook": "<path d=\"M14 8V6.5c0-.7.2-1.2 1.3-1.2H17V2.2C16.7 2.1 15.8 2 14.8 2 12.5 2 11 3.4 11 5.9V8H8v3.5h3V22h3.5V11.5h2.8L17.8 8H14z\"/>", "instagram": "<path fill-rule=\"evenodd\" d=\"M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 5.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z\"/>", "tiktok": "<path d=\"M16.6 2h-3.2v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.1 6.1 0 1 0 5.2 6V8.6a7.3 7.3 0 0 0 4.3 1.4V6.8a4.3 4.3 0 0 1-4.3-4.8z\"/>", "whatsapp": "<path fill-rule=\"evenodd\" d=\"M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 1.8a8.2 8.2 0 1 1-4.3 15.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 0 1 12 3.8zM8.7 7.6c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.200.2-1.400-.1-.1-.3-.2-.6-.3l-1.800-.9c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.1-.5l.4-.4c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.8-1.900c-.2-.5-.4-.5-.6-.5h-.5z\"/>", "phone": "<path d=\"M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z\"/>", "mail": "<path d=\"M3 6.5C3 5.7 3.7 5 4.5 5h15c.8 0 1.5.7 1.5 1.5v11c0 .8-.7 1.5-1.5 1.5h-15C3.7 19 3 18.3 3 17.5v-11zm2 .9v.2l7 5 7-5v-.2l-.1-.1L12 11.3 5.1 7.3z\"/>", "pin": "<path d=\"M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z\"/>"};
+const ADV_ORDER = ['commerces','mosquee','tram','metro','vue','calme','cloture','secure'];
+
+const $ = s => document.querySelector(s);
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');
+const ico = k => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(AM[k]?AM[k][1]:EXTRA[k])+'</svg>';
+
+/* Icônes déclaratives */
+document.querySelectorAll('svg[data-i]').forEach(s=>{const k=s.dataset.i;s.innerHTML=AM[k]?AM[k][1]:EXTRA[k];});
+document.querySelectorAll('svg[data-f]').forEach(s=>{s.innerHTML=GLYPH[s.dataset.f];});
+
+/* Illustrations des cartes */
+function art(p){
+  if(p.photos&&p.photos.length)return `<img src="${p.photos[0]}" alt="${p.title}" loading="lazy" data-cover="${p.id}">`;
+  const c='#E8DDC9',g='#BA985C';
+  let s='<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="200" fill="none"/><circle cx="262" cy="52" r="22" fill="'+g+'" opacity=".9"/><rect y="164" width="320" height="36" fill="#12301F" opacity=".55"/>';
+  if(p.type==='Villa'){
+    s+='<path d="M70 164V104l60-42 60 42v60z" fill="'+c+'"/><path d="M58 108l72-52 72 52" fill="none" stroke="'+g+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="116" y="124" width="28" height="40" rx="4" fill="#1E4630"/><rect x="80" y="114" width="24" height="24" rx="3" fill="#1E4630"/><rect x="156" y="114" width="24" height="24" rx="3" fill="#1E4630"/><path d="M214 164v-40M214 134c-16 0-24-12-24-24 14 0 24 8 24 24zM214 128c0-12 8-22 22-22 0 12-8 22-22 22z" stroke="'+c+'" stroke-width="3" fill="'+c+'" opacity=".8"/>';
+  }else if(p.type==='Terrain'){
+    s+='<path d="M30 176l60-70h140l60 70z" fill="'+c+'" opacity=".92"/><path d="M90 106l-20 70M130 106v70M170 106v70M210 106l20 70M46 140h228M68 122h184" stroke="#1E4630" stroke-width="2.5" fill="none" opacity=".55"/><path d="M150 96V58M150 58l20 8-20 8" stroke="'+g+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  }else if(p.type==='Local'){
+    s+='<rect x="64" y="80" width="192" height="84" fill="'+c+'"/><path d="M56 80h208l-14-30H70z" fill="'+g+'"/><path d="M70 80v10a14 14 0 0 0 28 0V80zM98 80v10a14 14 0 0 0 28 0V80zM126 80v10a14 14 0 0 0 28 0V80zM154 80v10a14 14 0 0 0 28 0V80zM182 80v10a14 14 0 0 0 28 0V80zM210 80v10a14 14 0 0 0 28 0V80z" fill="#8A6C36"/><rect x="84" y="108" width="100" height="56" rx="4" fill="#1E4630"/><rect x="198" y="108" width="40" height="56" rx="4" fill="#1E4630"/>';
+  }else{
+    const h=(p.rooms>=4?120:100);
+    s+='<rect x="96" y="'+(164-h)+'" width="128" height="'+h+'" fill="'+c+'"/><path d="M88 '+(164-h)+'h144" stroke="'+g+'" stroke-width="8" stroke-linecap="round"/>';
+    for(let r=0;r<(h>110?4:3);r++)for(let k=0;k<3;k++)s+='<rect x="'+(112+k*36)+'" y="'+(164-h+14+r*26)+'" width="22" height="16" rx="3" fill="#1E4630"/>';
+    s+='<rect x="146" y="142" width="28" height="22" rx="3" fill="#8A6C36"/>';
+  }
+  return s+'</svg>';
+}
+
+/* Filtres */
+const state={type:'',budget:'',rooms:0,am:new Set()};
+const chipBox=$('#am-chips');
+['tram','metro','mosquee','vue','calme','cloture','secure','commerces','ecoles','parking'].forEach(k=>{
+  const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=k;b.setAttribute('aria-pressed','false');
+  b.innerHTML=ico(k)+AM[k][0];
+  b.addEventListener('click',()=>{state.am.has(k)?state.am.delete(k):state.am.add(k);b.setAttribute('aria-pressed',state.am.has(k));render();});
+  chipBox.appendChild(b);
+});
+$('#f-type').onchange=e=>{state.type=e.target.value;render()};
+$('#f-budget').onchange=e=>{state.budget=e.target.value;render()};
+$('#f-rooms').onchange=e=>{state.rooms=+e.target.value;render()};
+$('#reset').onclick=()=>{state.type='';state.budget='';state.rooms=0;state.am.clear();
+  $('#f-type').value='';$('#f-budget').value='';$('#f-rooms').value='0';
+  chipBox.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));render();};
+
+function card(p){
+  const open=false;
+  const specs=[`<span>${p.m2} m²</span>`];
+  if(p.rooms>0)specs.push(`<span>${p.rooms} pièces</span>`);
+  specs.push(`<span>${p.floor}</span>`);
+  return `<article class="card" data-id="${p.id}">
+    <div class="art">${art(p)}<span class="tag">${p.badge||p.type}</span>${p.example?'<span class="tag ex">Exemple</span>':''}</div>
+    <div class="cbody">
+      <div class="price">${fmt(p.price)} <small>DA</small></div>
+      <h3>${p.title}</h3>
+      <div class="loc">${ico('pin_')}${p.loc}</div>
+      <div class="specs">${specs.join('')}</div>
+      <ul class="am">${p.am.map(k=>`<li>${ico(k)}${AM[k][0]}</li>`).join('')}</ul>
+      <div class="more" id="more-${p.id}" hidden><p>${p.text}</p>${p.photos&&p.photos.length>1?`<div class="thumbs" style="margin-top:10px">${p.photos.map(u=>`<button type="button" data-ph="${u}" data-for="${p.id}" aria-label="Voir la photo"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>`:''}</div>
+      <div class="acts">
+        <button class="btn btn-line" style="color:var(--fg);border-color:var(--line)" type="button" data-more="${p.id}" aria-expanded="false" aria-controls="more-${p.id}">Voir le détail</button>
+        <button class="btn btn-green" type="button" data-visit="${p.id}">Visiter</button>
+      </div>
+    </div></article>`;
+}
+EXTRA.pin_='<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
+
+function render(){
+  const list=PROPS.filter(p=>
+    (!state.type||p.type===state.type)&&
+    (!state.budget||p.price<=+state.budget)&&
+    (p.rooms>=state.rooms)&&
+    [...state.am].every(k=>p.am.includes(k)));
+  const any=state.type||state.budget||state.rooms||state.am.size;
+  $('#count').textContent=list.length===0?'Aucun bien ne correspond':(list.length+' bien'+(list.length>1?'s':'')+(any?' correspondant'+(list.length>1?'s':''):' disponibles'));
+  $('#reset').hidden=!any;
+  $('#grid').innerHTML=list.length?list.map(card).join(''):'<div class="empty" style="grid-column:1/-1"><p><b>Aucun bien ne correspond à ces critères.</b></p><p>Élargissez le budget ou retirez une commodité. Vous pouvez aussi me décrire ce que vous cherchez, je cherche pour vous.</p></div>';
+}
+$('#grid').addEventListener('click',e=>{
+  const th=e.target.closest('[data-ph]');
+  if(th){const im=document.querySelector('[data-cover="'+th.dataset.for+'"]');if(im)im.src=th.dataset.ph;return;}
+  const m=e.target.closest('[data-more]');
+  if(m){const el=$('#more-'+m.dataset.more);const o=el.hidden;el.hidden=!o;m.setAttribute('aria-expanded',o);m.textContent=o?'Masquer':'Voir le détail';return;}
+  const v=e.target.closest('[data-visit]');
+  if(v){$('#v-prop').value=v.dataset.visit;$('#visite').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#v-name').focus({preventScroll:true}),500);}
+});
+
+/* Avantages */
+$('#adv').innerHTML=ADV_ORDER.map(k=>`<div class="pill"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${AM[k][1]}</svg></span><div><b>${AM[k][0]}</b><span>${AM[k][2]}</span></div></div>`).join('');
+
+/* Formulaire de visite */
+const sel=$('#v-prop');
+sel.innerHTML='<option value="">Pas encore choisi, je souhaite des conseils</option>'+PROPS.map(p=>`<option value="${p.id}">${p.title} · ${p.loc}</option>`).join('');
+const today=new Date();today.setHours(0,0,0,0);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+$('#v-date').min=iso(today);
+$('#vf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('#v-name').value.trim(),phone=$('#v-phone').value.trim(),date=$('#v-date').value;
+  $('#e-name').textContent=name?'':'Indiquez votre nom.';
+  $('#e-phone').textContent=/^[+\d][\d\s.\-]{7,}$/.test(phone)?'':'Indiquez un numéro valide, par exemple 0555 12 34 56.';
+  $('#e-date').textContent=date?'':'Choisissez une date de visite.';
+  if(!name||!/^[+\d][\d\s.\-]{7,}$/.test(phone)||!date)return;
+  const p=PROPS.find(x=>x.id==sel.value);
+  const d=new Date(date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const msg=['Bonjour Urban Immo, je souhaite visiter un bien.','',
+    'Bien : '+(p?`${p.title}, ${p.loc} (${fmt(p.price)} DA)`:'pas encore choisi'),
+    'Nom : '+name,'Téléphone : '+phone,'Date souhaitée : '+d,'Créneau : '+$('#v-slot').value,
+    $('#v-msg').value.trim()?'Message : '+$('#v-msg').value.trim():''].filter((x,i,a)=>x!==''||i===1).join('\n');
+  const url='https://wa.me/213552034671?text='+encodeURIComponent(msg);
+  $('#v-bien').value=p?`${p.title}, ${p.loc} (${fmt(p.price)} DA)`:'Pas encore choisi';
+  const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Envoi en cours…';
+  let sent=false;
+  try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(e.target)).toString()});sent=r.ok;}catch(_){sent=false;}
+  btn.disabled=false;btn.textContent='Préparer ma demande de visite';
+  const box=$('#done');box.hidden=false;box.className='done';
+  const wa='<a class="btn btn-gold" target="_blank" rel="noopener" href="'+url+'">Envoyer aussi sur WhatsApp</a>';
+  box.innerHTML=(sent
+    ?'<b>Votre demande est envoyée.</b><p style="color:var(--muted);font-size:14.5px">Je vous réponds très vite pour confirmer la visite. Pour aller plus vite, envoyez-la aussi sur WhatsApp.</p>'
+    :'<b>Votre demande est prête.</b><p style="color:var(--muted);font-size:14.5px">Elle n\'est pas encore envoyée. Appuyez sur le bouton pour l\'envoyer dans WhatsApp.</p>')
+    +'<pre></pre>'+(sent?wa:wa.replace('Envoyer aussi sur WhatsApp','Envoyer sur WhatsApp'))+'<button class="btn btn-line" style="color:var(--fg);border-color:var(--line)" type="button" id="cpmsg">Copier le message</button>';
+  box.querySelector('pre').textContent=msg;
+  $('#cpmsg').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('Message copié');}catch(_){const r=document.createRange();r.selectNodeContents(box.querySelector('pre'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Texte sélectionné, copiez-le');}};
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+function toast(t){const n=document.createElement('div');n.className='toast';n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),2200);}
+render();
+</script>
