@@ -538,6 +538,7 @@ footer p{font-size:14.5px;opacity:.9}
   <div class="dgrid" id="dbody"></div>
 </dialog>
 
+<script src="config.js"></script>
 <script src="biens.js"></script>
 <script>
 const AM = {
@@ -673,13 +674,13 @@ function counters(){
     (function step(t){const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,4);el.textContent=(to*e).toFixed(dec).replace('.',',');if(k<1)requestAnimationFrame(step)})(t0);
   });
 }
-{
-  const n=PROPS.length,q=new Set(PROPS.map(p=>p.loc.split(',')[0].trim())).size,mn=Math.min(...PROPS.map(p=>p.price))/1e6;
+function buildStats(){
+  const n=PROPS.length,q=new Set(PROPS.map(p=>p.loc.split(',')[0].trim())).size,mn=PROPS.length?Math.min(...PROPS.map(p=>p.price))/1e6:0;
   $('#s1').dataset.count=n;$('#s2').dataset.count=q;$('#s3').dataset.count=mn.toFixed(1);
 }
 
 /* ---------- Bandeau quartiers ---------- */
-{
+function buildMarquee(){
   const loc=[...new Set(PROPS.map(p=>p.loc.split(',')[0].trim()))];
   const items=[...loc,'Votre foyer, votre avenir.'];
   const row=items.map(t=>'<span>'+esc(t)+'</span>').join('');
@@ -756,9 +757,9 @@ let first=true;
 function draw(enter){
   const list=filtered();
   const any=state.type||state.budget||state.rooms||state.am.size;
-  $('#count').textContent=list.length===0?'Aucun bien ne correspond':(list.length+' bien'+(list.length>1?'s':'')+(any?' correspondant'+(list.length>1?'s':''):' disponibles'));
+  $('#count').textContent=!PROPS.length?'':list.length===0?'Aucun bien ne correspond':(list.length+' bien'+(list.length>1?'s':'')+(any?' correspondant'+(list.length>1?'s':''):' disponibles'));
   $('#reset').hidden=!any;
-  $('#grid').innerHTML=list.length?list.map((p,i)=>card(p,i,enter)).join(''):'<div class="empty" style="grid-column:1/-1"><p><b>Aucun bien ne correspond à ces critères.</b></p><p>Élargissez le budget ou retirez une commodité. Vous pouvez aussi me décrire ce que vous cherchez, je cherche pour vous.</p></div>';
+  $('#grid').innerHTML=!PROPS.length?'<div class="empty" style="grid-column:1/-1"><p><b>De nouveaux biens arrivent très bientôt.</b></p><p>Écrivez-moi sur WhatsApp pour connaître les biens disponibles dès maintenant.</p></div>':list.length?list.map((p,i)=>card(p,i,enter)).join(''):'<div class="empty" style="grid-column:1/-1"><p><b>Aucun bien ne correspond à ces critères.</b></p><p>Élargissez le budget ou retirez une commodité. Vous pouvez aussi me décrire ce que vous cherchez, je cherche pour vous.</p></div>';
 }
 function update(force){
   if(first){first=false;draw(true);return;}
@@ -831,7 +832,7 @@ $$('#adv .pill').forEach(el=>{io.observe(el);el.addEventListener('pointermove',e
 
 /* ---------- Formulaire de visite ---------- */
 const sel=$('#v-prop');
-sel.innerHTML='<option value="">Pas encore choisi, je souhaite des conseils</option>'+PROPS.map(p=>`<option value="${p.id}">${esc(p.title)} · ${esc(p.loc)}</option>`).join('');
+function buildSel(){sel.innerHTML='<option value="">Pas encore choisi, je souhaite des conseils</option>'+PROPS.map(p=>`<option value="${p.id}">${esc(p.title)} · ${esc(p.loc)}</option>`).join('');}
 const today=new Date();today.setHours(0,0,0,0);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 $('#v-date').min=iso(today);
@@ -852,8 +853,11 @@ $('#vf').addEventListener('submit',async e=>{
   const url='https://wa.me/213552034671?text='+encodeURIComponent(msg);
   $('#v-bien').value=p?`${p.title}, ${p.loc} (${fmt(p.price)} DA)`:'Pas encore choisi';
   const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Envoi en cours…';
-  let sent=false;
-  try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(e.target)).toString()});sent=r.ok;}catch(_){sent=false;}
+  const C=window.URBAN_CONFIG||{};
+  const netP=fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(e.target)).toString()}).then(r=>r.ok).catch(()=>false);
+  const dbP=(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY)?fetch(C.SUPABASE_URL+'/rest/v1/leads',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.SUPABASE_ANON_KEY,Authorization:'Bearer '+C.SUPABASE_ANON_KEY,Prefer:'return=minimal'},
+    body:JSON.stringify({name,phone,property_id:(REMOTE&&p)?p.id:null,property_label:p?`${p.title}, ${p.loc} (${fmt(p.price)} DA)`:'',visit_date:date,slot:$('#v-slot').value,message:$('#v-msg').value.trim(),status:'nouveau',source:'site'})}).then(r=>r.ok).catch(()=>false):Promise.resolve(false);
+  const sent=(await Promise.all([netP,dbP])).some(Boolean);
   btn.disabled=false;btn.textContent='Préparer ma demande de visite';
   const box=$('#done');box.hidden=false;box.className='done';
   const wa='<a class="btn btn-gold" target="_blank" rel="noopener" href="'+url+'">'+(sent?'Envoyer aussi sur WhatsApp':'Envoyer sur WhatsApp')+'</a>';
@@ -867,7 +871,23 @@ $('#vf').addEventListener('submit',async e=>{
 });
 function toast(t){const n=document.createElement('div');n.className='toast';n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),2200);}
 
-update();
+/* ---------- Biens depuis la base (si configurée) ---------- */
+let REMOTE=false;
+async function loadRemote(){
+  const c=window.URBAN_CONFIG||{};
+  if(!c.SUPABASE_URL||!c.SUPABASE_ANON_KEY)return;
+  try{
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),5000);
+    const r=await fetch(c.SUPABASE_URL+'/rest/v1/properties?select=*&published=eq.true&order=sort.asc,id.desc',{headers:{apikey:c.SUPABASE_ANON_KEY,Authorization:'Bearer '+c.SUPABASE_ANON_KEY},signal:ctl.signal});
+    clearTimeout(to);
+    if(!r.ok)return;
+    const rows=await r.json();
+    if(!Array.isArray(rows))return;
+    PROPS=rows.map(p=>({id:p.id,type:p.type,title:p.title,loc:p.loc||'',price:+p.price||0,m2:p.m2||0,rooms:p.rooms||0,floor:p.floor||'',am:(p.am||[]).filter(k=>AM[k]),text:p.description||'',photos:p.photos||[],badge:p.badge||''}));
+    REMOTE=true;
+  }catch(_){}
+}
+loadRemote().then(()=>{buildStats();buildMarquee();buildSel();update();});
 </script>
 </body>
 </html>

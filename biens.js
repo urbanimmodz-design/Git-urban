@@ -24,7 +24,7 @@
      example true = affiche l'étiquette « Exemple » (à supprimer
              sur vos vrais biens)
    ===================================================================== */
-const PROPS = [
+var PROPS = [
   {example:true,id:1,type:'Appartement',title:'F4 lumineux, vue dégagée',loc:'Bordj El Kifan, centre',price:24500000,m2:98,rooms:4,floor:'3e étage',am:['tram','mosquee','commerces','vue'],text:'Séjour traversant, deux balcons, cuisine équipée. Tramway à pied, mosquée et marché dans la rue.'},
   {example:true,id:2,type:'Appartement',title:'F3 en résidence fermée',loc:'Bordj El Kifan',price:18900000,m2:74,rooms:3,floor:'2e étage',am:['cloture','secure','calme','parking'],text:'Résidence clôturée avec gardiennage, parking, quartier calme. Idéal pour une famille.'},
   {example:true,id:3,type:'Villa',title:'Villa R+1 au calme',loc:'Bordj El Bahri',price:62000000,m2:220,rooms:6,floor:'Terrain 300 m²',am:['calme','vue','cloture','parking'],text:'Villa avec jardin et garage, rue tranquille, vue dégagée. Clôture complète.'},

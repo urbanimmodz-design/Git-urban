@@ -1,0 +1,51 @@
+# Guide : espace administrateur Urban Immo
+
+Après ces étapes, vous aurez :
+- une page **/admin.html** protégée par votre e-mail et votre mot de passe ;
+- un **tableau de bord** (nouveaux contacts, rendez-vous à venir, biens publiés) ;
+- un **CRM** : toutes les demandes de visite du site dans un tableau, avec statut, notes, appel et WhatsApp en un clic, export Excel (CSV) ;
+- la **gestion des biens** : photos, prix, surface, pièces, avantages, publication, sans toucher au code.
+
+Tout est gratuit (offre gratuite de Supabase). Comptez 15 minutes, une seule fois.
+
+## Étape 1 : créer le projet Supabase
+1. Allez sur https://supabase.com et créez un compte gratuit (avec votre e-mail Urban Immo).
+2. Cliquez sur **New project**. Nom : `urban-immo`. Choisissez un mot de passe de base de données (gardez-le de côté) et la région la plus proche (par exemple Frankfurt ou Paris).
+3. Attendez environ 2 minutes que le projet soit prêt.
+
+## Étape 2 : créer les tables
+1. Dans le menu de gauche, ouvrez **SQL Editor**, puis **New query**.
+2. Ouvrez le fichier `supabase-setup.sql`, copiez tout son contenu, collez-le, puis cliquez sur **Run**.
+3. Vous devez voir « Success ». Le fichier crée la table des biens, la table des contacts, le dossier des photos et les règles de sécurité.
+
+Si votre e-mail administrateur n'est pas `urban.immo.dz@gmail.com`, changez-le dans le fichier SQL (fonction `is_admin`) **et** dans `config.js` avant de continuer.
+
+## Étape 3 : relier le site
+1. Dans Supabase : **Project Settings** (roue dentée), puis **API** (ou **Data API**).
+2. Copiez **Project URL** et la clé **anon public**.
+3. Ouvrez `config.js` et collez-les :
+   ```js
+   SUPABASE_URL: 'https://xxxxx.supabase.co',
+   SUPABASE_ANON_KEY: 'eyJhbGciOi...',
+   ```
+   La clé « anon » peut rester dans le site : la sécurité est assurée par les règles de la base. **Ne copiez jamais la clé « service_role ».**
+4. Envoyez les fichiers sur GitHub (ou glissez le dossier sur Netlify).
+
+## Étape 4 : créer votre compte administrateur
+1. Dans Supabase : **Authentication**, puis **Users**, puis **Add user**, puis **Create new user**.
+2. E-mail : `urban.immo.dz@gmail.com`, choisissez un mot de passe solide, cochez **Auto Confirm User**.
+3. Toujours dans **Authentication**, ouvrez **Sign In / Providers** (ou **Settings**) et **désactivez « Allow new users to sign up »**. Ainsi personne d'autre ne peut créer de compte.
+
+## Étape 5 : utiliser l'espace admin
+1. Ouvrez `https://urban-immo.netlify.app/admin.html` et connectez-vous.
+2. Onglet **Biens** : cliquez sur **Importer les exemples** pour partir des 8 modèles (ils sont importés en brouillon), ou sur **+ Ajouter un bien**. Remplissez les champs, cochez les avantages, ajoutez les photos, cochez **Publié sur le site**, puis **Enregistrer**. Le bien apparaît tout de suite sur le site.
+3. Onglet **Contacts et rendez-vous** : chaque demande envoyée depuis le site arrive ici. Changez le statut (nouveau, contacté, RDV confirmé, visite faite, clos, perdu), ajoutez vos notes, appelez ou écrivez sur WhatsApp en un clic. Vous pouvez aussi ajouter un contact reçu par téléphone ou sur place.
+4. Mettez l'adresse `/admin.html` dans les favoris de votre téléphone.
+
+## Bon à savoir
+- **Photos** : elles sont réduites automatiquement (1600 px) pour garder le site rapide. L'offre gratuite offre 1 Go de stockage, ce qui représente plusieurs milliers de photos.
+- **Mot de passe oublié** : le bouton sur la page de connexion envoie un lien par e-mail. Il faut que l'adresse du site soit autorisée dans Supabase : **Authentication**, **URL Configuration**, **Site URL** = `https://urban-immo.netlify.app`.
+- **Sans base de données** : si `config.js` est vide, le site affiche les biens du fichier `biens.js`, comme avant.
+- **Projet en pause** : sur l'offre gratuite, Supabase met un projet en pause après environ 7 jours sans aucune activité. Ouvrez simplement l'espace admin de temps en temps, ou réactivez-le d'un clic dans le tableau de bord Supabase.
+- **Sauvegarde** : le bouton **Exporter (CSV)** télécharge tous vos contacts, ouvrable dans Excel.
+- **Données personnelles** : les demandes contiennent les noms et téléphones de vos clients. Gardez votre mot de passe pour vous.
