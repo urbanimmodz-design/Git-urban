@@ -14,3 +14,8 @@ Les demandes de visite arrivent via Netlify Forms (formulaire « visite ») et p
 ## Espace administrateur
 Voir `GUIDE-ADMIN.md` : tableau de bord, CRM (contacts et rendez-vous) et gestion des biens avec photos (page `admin.html`, base Supabase gratuite).
 Fichiers : `admin.html`, `config.js`, `supabase-setup.sql`.
+
+## Version arabe
+`ar.html` est générée automatiquement à partir de `index.html` (écriture de droite à gauche, textes traduits).
+Après toute modification de `index.html`, relancez : `python3 tools/build_ar.py`.
+Les biens saisis dans l'admin s'affichent tels que vous les écrivez : rédigez-les en arabe pour la version arabe.
