@@ -6,6 +6,18 @@
 <title>Urban Immo | Conseiller immobilier à Alger</title>
 <meta name="description" content="Urban Immo, conseiller immobilier à Bordj El Kifan, Alger. Parcourez les biens, comparez les quartiers (tramway, métro, mosquée, résidences sécurisées) et réservez votre visite.">
 <meta name="theme-color" content="#12301F">
+<link rel="canonical" href="https://urban-immo.netlify.app/">
+<meta property="og:url" content="https://urban-immo.netlify.app/">
+<meta property="og:locale" content="fr_DZ">
+<meta property="og:site_name" content="Urban Immo">
+<meta property="og:image" content="https://urban-immo.netlify.app/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://urban-immo.netlify.app/og.png">
+<meta name="geo.region" content="DZ-16"><meta name="geo.placename" content="Bordj El Kifan, Alger">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2312301F'/%3E%3Cg fill='none' stroke='%23BA985C' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='16,46 50,18 84,46'/%3E%3Cpath d='M32 54 V64 a18 18 0 0 0 36 0 V54'/%3E%3C/g%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "RealEstateAgent", "name": "Urban Immo", "url": "https://urban-immo.netlify.app/", "telephone": "+213552034671", "email": "urban.immo.dz@gmail.com", "slogan": "Votre foyer, votre avenir.", "image": "https://urban-immo.netlify.app/og.png", "address": {"@type": "PostalAddress", "addressLocality": "Bordj El Kifan", "addressRegion": "Alger", "addressCountry": "DZ"}, "areaServed": "Alger", "sameAs": ["https://www.facebook.com/share/1ca7vWaJfa/", "https://www.instagram.com/urbanimmobilier", "https://www.tiktok.com/@urban.immobilier6"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "La visite est-elle payante ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Réserver une visite ne vous engage à rien : je vous donne un créneau, je vous retrouve sur place et je réponds à vos questions."}}, {"@type": "Question", "name": "Comment réserver une visite ?", "acceptedAnswer": {"@type": "Answer", "text": "Choisissez un bien, remplissez le formulaire « Réservez votre visite » ou écrivez-moi sur WhatsApp. Je vous confirme le créneau par téléphone ou message."}}, {"@type": "Question", "name": "Quels documents prévoir pour acheter ?", "acceptedAnswer": {"@type": "Answer", "text": "Une pièce d'identité, et selon le bien l'acte de propriété et le livret foncier ou le document équivalent. Je vous indique la liste exacte pour chaque bien et je vous oriente vers le notaire."}}, {"@type": "Question", "name": "Les photos et les prix sont-ils à jour ?", "acceptedAnswer": {"@type": "Answer", "text": "Chaque annonce est vérifiée avant publication. Les prix peuvent évoluer : contactez-moi pour confirmer le prix et la disponibilité avant de vous déplacer."}}, {"@type": "Question", "name": "Je veux vendre ou louer mon bien, que faire ?", "acceptedAnswer": {"@type": "Answer", "text": "Remplissez la section « Vous êtes propriétaire ? » ou écrivez-moi sur WhatsApp avec le type de bien, le quartier et le prix souhaité. Je reviens vers vous rapidement pour une estimation."}}, {"@type": "Question", "name": "Dans quelles zones travaillez-vous ?", "acceptedAnswer": {"@type": "Answer", "text": "Principalement Alger et sa périphérie est (Bordj El Kifan, Bordj El Bahri, Dar El Beïda, El Marsa et alentours). Pour un autre secteur, écrivez-moi."}}]}]}</script>
+
 <meta property="og:title" content="Urban Immo | Votre foyer, votre avenir.">
 <meta property="og:description" content="Appartements, villas, terrains et locaux à Alger. Réservez votre visite en deux minutes.">
 <meta property="og:type" content="website">
@@ -316,6 +328,32 @@ footer p{font-size:14.5px;opacity:.9}
   html.js [data-r]{opacity:1;transform:none}
   .hero h1 .ln>span,.fadeup{transform:none;opacity:1}
 }
+
+/* ---- Processus, propriétaires, FAQ, partage ---- */
+.mstep{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));counter-reset:s}
+.mstep li{list-style:none;position:relative;padding:26px 24px 24px;border-radius:28px;background:var(--surface);border:1px solid var(--line);counter-increment:s;display:grid;gap:8px;align-content:start}
+.mstep li::before{content:counter(s);font:700 2.6rem/1 var(--serif);color:var(--gold-text)}
+.mstep h3{font-size:1.3rem}.mstep p{color:var(--muted);font-size:.98rem}
+.owner{background:var(--green-d);color:var(--ivory)}
+.owner .sec-head p{color:var(--cream)}.owner .eyebrow{color:var(--gold)}
+.ogrid{display:grid;gap:28px;grid-template-columns:1fr;align-items:start}
+@media(min-width:900px){.ogrid{grid-template-columns:1fr 1fr;gap:48px}}
+.olist{display:grid;gap:14px;margin:0;padding:0}
+.olist li{list-style:none;display:flex;gap:12px;color:var(--cream)}
+.olist li::before{content:"✓";color:var(--gold);font-weight:700}
+.oform{display:grid;gap:12px;padding:26px;border-radius:28px;background:rgba(246,241,231,.07);border:1px solid rgba(186,152,92,.45)}
+.oform label{display:grid;gap:6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-l)}
+.oform input,.oform select{min-height:50px;border-radius:14px;border:1px solid rgba(186,152,92,.5);background:rgba(18,48,31,.6);color:var(--ivory);padding:0 14px;font:inherit;text-transform:none;letter-spacing:0}
+.oform select option{color:#1B2A22}
+.oform small{color:var(--cream);opacity:.8}
+.faq{display:grid;gap:12px;max-width:52rem}
+.faq details{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:0 22px;transition:box-shadow .3s}
+.faq details[open]{box-shadow:0 14px 34px rgba(18,48,31,.1);border-color:var(--gold)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 0;font:700 1.05rem/1.35 var(--sans);display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:1.6rem;color:var(--gold-text);transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{color:var(--muted);padding:0 0 20px}
 </style>
 </head>
 <body>
@@ -444,6 +482,22 @@ footer p{font-size:14.5px;opacity:.9}
   </div>
 </section>
 
+<section id="methode">
+  <div class="wrap">
+    <div class="sec-head" data-r>
+      <p class="eyebrow">Comment ça marche</p>
+      <h2>De votre idée à la visite, en 4 étapes</h2>
+      <p>Un parcours simple, sans surprise, avec une seule personne pour vous répondre.</p>
+    </div>
+    <ol class="mstep" style="margin:0;padding:0">
+      <li data-r style="--d:0"><h3>Vous me parlez de votre projet</h3><p>Budget, quartier, type de bien : un appel ou un message WhatsApp suffit.</p></li>
+      <li data-r style="--d:.08"><h3>Je sélectionne pour vous</h3><p>Je vous propose uniquement les biens qui correspondent à vos critères.</p></li>
+      <li data-r style="--d:.16"><h3>Nous visitons ensemble</h3><p>Visite sur place, découverte du quartier et réponses à toutes vos questions.</p></li>
+      <li data-r style="--d:.24"><h3>Je vous accompagne ensuite</h3><p>Négociation, documents à réunir et orientation vers le notaire.</p></li>
+    </ol>
+  </div>
+</section>
+
 <section id="visite" style="background:var(--surface-2)">
   <div class="wrap visit">
     <div>
@@ -486,6 +540,49 @@ footer p{font-size:14.5px;opacity:.9}
   </div>
 </section>
 
+<section id="proprietaires" class="owner">
+  <div class="wrap ogrid">
+    <div>
+      <div class="sec-head" data-r>
+        <p class="eyebrow">Vous êtes propriétaire ?</p>
+        <h2>Vendez ou louez votre bien</h2>
+        <p>Confiez-moi votre bien : je le présente avec de belles photos sur mes pages et je filtre les demandes sérieuses.</p>
+      </div>
+      <ul class="olist" data-r>
+        <li>Estimation du prix selon le quartier et le marché</li>
+        <li>Annonce soignée sur le site, Facebook, Instagram et TikTok</li>
+        <li>Visites organisées avec des acheteurs ou locataires sérieux</li>
+        <li>Un seul interlocuteur, des nouvelles régulières</li>
+      </ul>
+    </div>
+    <form class="oform" id="oform" data-r style="--d:.1">
+      <label>Votre nom<input name="n" autocomplete="name" required></label>
+      <label>Téléphone<input name="t" type="tel" inputmode="tel" autocomplete="tel" placeholder="05 55 00 00 00" required></label>
+      <label>Je souhaite<select name="o"><option>Vendre</option><option>Louer</option></select></label>
+      <label>Type de bien et quartier<input name="b" placeholder="Ex. F3, Bordj El Kifan" required></label>
+      <button class="btn btn-gold" type="submit">Demander une estimation gratuite</button>
+      <small>Le message s'ouvre dans WhatsApp, prêt à envoyer. Rien n'est enregistré sur le site.</small>
+    </form>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head" data-r>
+      <p class="eyebrow">Questions fréquentes</p>
+      <h2>Vos questions, mes réponses</h2>
+    </div>
+    <div class="faq" data-r>
+      <details><summary>La visite est-elle payante ?</summary><p>Non. Réserver une visite ne vous engage à rien : je vous donne un créneau, je vous retrouve sur place et je réponds à vos questions.</p></details>
+      <details><summary>Comment réserver une visite ?</summary><p>Choisissez un bien, remplissez le formulaire « Réservez votre visite » ou écrivez-moi sur WhatsApp. Je vous confirme le créneau par téléphone ou message.</p></details>
+      <details><summary>Quels documents prévoir pour acheter ?</summary><p>Une pièce d'identité, et selon le bien l'acte de propriété et le livret foncier ou le document équivalent. Je vous indique la liste exacte pour chaque bien et je vous oriente vers le notaire.</p></details>
+      <details><summary>Les photos et les prix sont-ils à jour ?</summary><p>Chaque annonce est vérifiée avant publication. Les prix peuvent évoluer : contactez-moi pour confirmer le prix et la disponibilité avant de vous déplacer.</p></details>
+      <details><summary>Je veux vendre ou louer mon bien, que faire ?</summary><p>Remplissez la section « Vous êtes propriétaire ? » ou écrivez-moi sur WhatsApp avec le type de bien, le quartier et le prix souhaité. Je reviens vers vous rapidement pour une estimation.</p></details>
+      <details><summary>Dans quelles zones travaillez-vous ?</summary><p>Principalement Alger et sa périphérie est (Bordj El Kifan, Bordj El Bahri, Dar El Beïda, El Marsa et alentours). Pour un autre secteur, écrivez-moi.</p></details>
+    </div>
+  </div>
+</section>
+
 <section id="contact" class="contact-wrap">
   <div class="wrap">
     <div class="sec-head" data-r>
@@ -524,7 +621,7 @@ footer p{font-size:14.5px;opacity:.9}
         </a>
         <p style="margin-top:14px;max-width:26rem">Conseiller immobilier à Bordj El Kifan, Alger. Appartements, villas, terrains et locaux.</p>
       </div>
-      <div><p><b>Navigation</b></p><p><a href="#biens">Les biens</a><br><a href="#avantages">Avantages</a><br><a href="#visite">Réserver une visite</a><br><a href="#contact">Contact</a></p></div>
+      <div><p><b>Navigation</b></p><p><a href="#biens">Les biens</a><br><a href="#avantages">Avantages</a><br><a href="#visite">Réserver une visite</a><br><a href="#proprietaires">Vendre ou louer</a><br><a href="#faq">Questions fréquentes</a><br><a href="#contact">Contact</a></p></div>
       <div><p><b>Contact</b></p><p>0552 03 46 71<br>urban.immo.dz@gmail.com</p></div>
     </div>
     <div class="fbot"><p>© 2026 Urban Immo · Bordj El Kifan, Alger</p><button class="totop" type="button" id="totop">Haut de page ↑</button></div>
@@ -779,6 +876,15 @@ if(fine&&!reduced){
 }
 
 /* ---------- Fenêtre détail ---------- */
+
+/* ---------- Propriétaires : message WhatsApp prérempli ---------- */
+$('#oform')?.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
+  const m=`Bonjour Urban Immo, je souhaite ${String(f.get('o')).toLowerCase()} un bien.\nNom : ${f.get('n')}\nTéléphone : ${f.get('t')}\nBien : ${f.get('b')}\nSource : site web (espace propriétaires)`;
+  window.open('https://wa.me/213552034671?text='+encodeURIComponent(m),'_blank','noopener');});
+/* ---------- Partage d'un bien ---------- */
+document.addEventListener('click',e=>{const s=e.target.closest('[data-share]');if(!s)return;
+  const d={title:s.dataset.title,text:s.dataset.title+' — Urban Immo',url:location.origin&&location.origin!=='null'?location.origin+location.pathname:'https://urban-immo.netlify.app/'};
+  if(navigator.share){navigator.share(d).catch(()=>{});}else{window.open('https://wa.me/?text='+encodeURIComponent(d.text+' '+d.url),'_blank','noopener');}});
 const dlg=$('#dlg');
 function openDetail(id){
   const p=PROPS.find(x=>x.id==id);if(!p)return;
@@ -799,7 +905,8 @@ function openDetail(id){
      <p style="color:var(--muted)">${esc(p.text||'')}</p>
      <ul class="am">${p.am.map(k=>`<li>${ico(k)}${AM[k][0]}</li>`).join('')}</ul>
      <div class="acts"><button class="btn btn-green" type="button" data-visit="${p.id}">Réserver une visite</button>
-     <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/213552034671?text=${encodeURIComponent('Bonjour Urban Immo, je suis intéressé(e) par : '+p.title+', '+p.loc+' ('+fmt(p.price)+' DA)')}">WhatsApp</a></div>
+     <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/213552034671?text=${encodeURIComponent('Bonjour Urban Immo, je suis intéressé(e) par : '+p.title+', '+p.loc+' ('+fmt(p.price)+' DA)\nSource : site web')}">WhatsApp</a>
+     <button class="btn btn-ghost" type="button" data-share data-title="${esc(p.title+', '+p.loc)}">Partager</button></div>
    </div>`;
   dlg._p=photos;dlg._i=0;
   dlg.showModal();
