@@ -855,7 +855,7 @@ $('#vf').addEventListener('submit',async e=>{
   const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Envoi en cours…';
   const C=window.URBAN_CONFIG||{};
   const netP=fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(e.target)).toString()}).then(r=>r.ok).catch(()=>false);
-  const dbP=(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY)?fetch(C.SUPABASE_URL+'/rest/v1/leads',{method:'POST',headers:{...hdr(C),'Content-Type':'application/json',Prefer:'return=minimal'},
+  const dbP=(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY)?fetch(C.SUPABASE_URL+'/rest/v1/leads',{method:'POST',headers:{...authH(C),'Content-Type':'application/json',Prefer:'return=minimal'},
     body:JSON.stringify({name,phone,property_id:(REMOTE&&p)?p.id:null,property_label:p?`${p.title}, ${p.loc} (${fmt(p.price)} DA)`:'',visit_date:date,slot:$('#v-slot').value,message:$('#v-msg').value.trim(),status:'nouveau',source:'site'})}).then(r=>r.ok).catch(()=>false):Promise.resolve(false);
   const sent=(await Promise.all([netP,dbP])).some(Boolean);
   btn.disabled=false;btn.textContent='Préparer ma demande de visite';
@@ -874,13 +874,13 @@ function toast(t){const n=document.createElement('div');n.className='toast';n.te
 /* ---------- Biens depuis la base (si configurée) ---------- */
 let REMOTE=false;
 /* Clé publique : ancienne clé « anon » (JWT, commence par eyJ) ou nouvelle clé « publishable » (sb_publishable_…) */
-const hdr=c=>{const h={apikey:c.SUPABASE_ANON_KEY};if(/^eyJ/.test(c.SUPABASE_ANON_KEY))h.Authorization='Bearer '+c.SUPABASE_ANON_KEY;return h;};
+const authH=c=>{const h={apikey:c.SUPABASE_ANON_KEY};if(/^eyJ/.test(c.SUPABASE_ANON_KEY))h.Authorization='Bearer '+c.SUPABASE_ANON_KEY;return h;};
 async function loadRemote(){
   const c=window.URBAN_CONFIG||{};
   if(!c.SUPABASE_URL||!c.SUPABASE_ANON_KEY)return;
   try{
     const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),5000);
-    const r=await fetch(c.SUPABASE_URL+'/rest/v1/properties?select=*&published=eq.true&order=sort.asc,id.desc',{headers:hdr(c),signal:ctl.signal});
+    const r=await fetch(c.SUPABASE_URL+'/rest/v1/properties?select=*&published=eq.true&order=sort.asc,id.desc',{headers:authH(c),signal:ctl.signal});
     clearTimeout(to);
     if(!r.ok)return;
     const rows=await r.json();
