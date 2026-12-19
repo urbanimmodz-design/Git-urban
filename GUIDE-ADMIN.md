@@ -21,15 +21,19 @@ Tout est gratuit (offre gratuite de Supabase). Comptez 15 minutes, une seule foi
 Si votre e-mail administrateur n'est pas `urban.immo.dz@gmail.com`, changez-le dans le fichier SQL (fonction `is_admin`) **et** dans `config.js` avant de continuer.
 
 ## Étape 3 : relier le site
-1. Dans Supabase : **Project Settings** (roue dentée), puis **API** (ou **Data API**).
-2. Copiez **Project URL** et la clé **anon public**.
-3. Ouvrez `config.js` et collez-les :
+1. Dans Supabase, ouvrez **Project Settings** (roue dentée, ou menu ☰ sur téléphone), puis **API Keys**.
+2. Copiez la clé **publique** :
+   - onglet **Publishable and secret API keys** : la clé « Publishable » (commence par `sb_publishable_`) ;
+   - ou onglet **Legacy anon, service_role API keys** : la clé **anon public** (commence par `eyJ`).
+   Les deux fonctionnent. **Ne copiez jamais la clé « secret » ou « service_role ».**
+3. L'adresse du projet (**Project URL**) se trouve dans **Project Settings**, puis **Data API** (c'est l'adresse qui commence par `https://` et finit par `.supabase.co`).
+4. Ouvrez `config.js` et collez-les :
    ```js
    SUPABASE_URL: 'https://xxxxx.supabase.co',
-   SUPABASE_ANON_KEY: 'eyJhbGciOi...',
+   SUPABASE_ANON_KEY: 'sb_publishable_...  (ou eyJhbGciOi...)',
    ```
-   La clé « anon » peut rester dans le site : la sécurité est assurée par les règles de la base. **Ne copiez jamais la clé « service_role ».**
-4. Envoyez les fichiers sur GitHub (ou glissez le dossier sur Netlify).
+   Cette clé publique peut rester dans le site : la sécurité est assurée par les règles de la base.
+5. Envoyez les fichiers sur GitHub (ou glissez le dossier sur Netlify).
 
 ## Étape 4 : créer votre compte administrateur
 1. Dans Supabase : **Authentication**, puis **Users**, puis **Add user**, puis **Create new user**.
