@@ -46,6 +46,18 @@ Si votre e-mail administrateur n'est pas `urban.immo.dz@gmail.com`, changez-le d
 3. Onglet **Contacts et rendez-vous** : chaque demande envoyée depuis le site arrive ici. Changez le statut (nouveau, contacté, RDV confirmé, visite faite, clos, perdu), ajoutez vos notes, appelez ou écrivez sur WhatsApp en un clic. Vous pouvez aussi ajouter un contact reçu par téléphone ou sur place.
 4. Mettez l'adresse `/admin.html` dans les favoris de votre téléphone.
 
+## Suivi du travail : tâches, carnet de contacts, groupes
+
+Trois onglets s'ajoutent au tableau de bord :
+
+- **Tâches** : marketing digital, vente, recherche de biens, administratif. Le bouton « Importer le plan de 30 jours » crée 29 tâches datées à partir d'aujourd'hui (sans doublon si vous le relancez). Cochez une tâche pour la terminer.
+- **Carnet** : propriétaires, promoteurs, notaires, agences, apporteurs d'affaires. Chaque fiche a un statut, une date de relance, et des boutons Appeler et WhatsApp. « ✓ Contacté » enregistre la date du jour et programme une relance dans 3 jours.
+- **Groupes** : groupes Facebook, WhatsApp, Instagram, TikTok, Telegram. Notez le lien, le nombre de membres, les règles, et « ✓ Publié » programme la prochaine publication.
+
+Le tableau de bord affiche les tâches du jour, les contacts à relancer et les mandats signés.
+
+**Si vous aviez déjà lancé `supabase-setup.sql` avant cette mise à jour** : ouvrez SQL Editor, collez le contenu de `supabase-upgrade-crm.sql`, cliquez sur **Run** (une seule fois, sans danger si vous le relancez), puis cliquez sur **Actualiser** dans l'espace admin.
+
 ## Bon à savoir
 - **Photos** : elles sont réduites automatiquement (1600 px) pour garder le site rapide. L'offre gratuite offre 1 Go de stockage, ce qui représente plusieurs milliers de photos.
 - **Mot de passe oublié** : le bouton sur la page de connexion envoie un lien par e-mail. Il faut que l'adresse du site soit autorisée dans Supabase : **Authentication**, **URL Configuration**, **Site URL** = `https://urban-immo.netlify.app`.

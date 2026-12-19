@@ -54,7 +54,7 @@ label.fl{display:grid;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted
 .setup{padding:14px;border-radius:14px;background:var(--surface-2);border:1.5px solid var(--gold);font-size:14px}
 
 /* Application */
-.app{display:grid;min-height:100svh;grid-template-rows:auto 1fr}
+.app{display:grid;min-height:100svh;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr)}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:var(--green-d);color:var(--cream);flex-wrap:wrap}
 .top .sp{flex:1}
 .who{font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;max-width:40vw;white-space:nowrap}
@@ -103,6 +103,25 @@ td select{min-height:36px;padding:4px 8px;border-radius:999px;font-weight:700;fo
 .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .pill.on{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .pill.off{background:var(--surface-2);color:var(--muted)}
+
+
+/* ---- CRM : tâches, carnet, groupes ---- */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;min-height:36px;padding:0 14px;font-weight:700;font-size:13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tk{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line)}
+.tk:first-child{border-top:0}
+.tk input[type=checkbox]{width:22px;height:22px;min-height:0;margin-top:2px;accent-color:var(--gold);flex:none}
+.tk .t{flex:1;min-width:0}
+.tk .t b{display:block;overflow-wrap:anywhere}
+.tk.done .t b{text-decoration:line-through;color:var(--muted)}
+.tk .t span{color:var(--muted);font-size:13px}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--muted);margin-right:6px}
+.tag.late{background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)}
+.tag.hi{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.tag.today{background:color-mix(in srgb,var(--gold) 30%,transparent);color:var(--gold-text)}
+.listbox{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.k3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}
 
 /* Fenêtres */
 dialog{border:0;padding:0;background:var(--surface);color:var(--fg);border-radius:26px;width:min(760px,calc(100% - 16px));max-height:calc(100dvh - 16px);overflow:auto;box-shadow:0 40px 100px rgba(0,0,0,.5)}
@@ -181,8 +200,11 @@ dialog::backdrop{background:rgba(8,24,15,.65);backdrop-filter:blur(5px)}
   <div>
     <div class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" data-tab="dash" aria-selected="true">Tableau de bord</button>
-      <button class="tab" role="tab" data-tab="leads" aria-selected="false">Contacts et rendez-vous <span class="badge" id="b-new" hidden>0</span></button>
+      <button class="tab" role="tab" data-tab="leads" aria-selected="false">Clients et rendez-vous <span class="badge" id="b-new" hidden>0</span></button>
       <button class="tab" role="tab" data-tab="props" aria-selected="false">Biens</button>
+      <button class="tab" role="tab" data-tab="tasks" aria-selected="false">Tâches <span class="badge" id="b-task" hidden>0</span></button>
+      <button class="tab" role="tab" data-tab="book" aria-selected="false">Carnet</button>
+      <button class="tab" role="tab" data-tab="groups" aria-selected="false">Groupes</button>
       <button class="tab" role="tab" data-tab="help" aria-selected="false">Aide</button>
     </div>
     <main>
@@ -194,11 +216,16 @@ dialog::backdrop{background:rgba(8,24,15,.65);backdrop-filter:blur(5px)}
           <div class="panel"><h3>Prochains rendez-vous</h3><div id="up"></div></div>
           <div class="panel"><h3>Derniers contacts</h3><div id="last"></div></div>
         </div>
+        <div class="cols" style="margin-top:18px">
+          <div class="panel"><h3>Tâches à traiter</h3><div id="dTasks"></div></div>
+          <div class="panel"><h3>Relances du carnet</h3><div id="dFollow"></div></div>
+          <div class="panel"><h3>Groupes à alimenter</h3><div id="dGroups"></div></div>
+        </div>
       </section>
 
       <!-- Contacts -->
       <section id="t-leads" hidden>
-        <div class="head"><h2>Contacts et rendez-vous</h2>
+        <div class="head"><h2>Clients et rendez-vous</h2>
           <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-o" id="csv" type="button">Exporter (CSV)</button><button class="btn btn-p" id="addLead" type="button">+ Ajouter un contact</button></div></div>
         <div class="bar">
           <input id="q" type="search" placeholder="Rechercher un nom, un téléphone, un bien…" aria-label="Rechercher">
@@ -213,6 +240,33 @@ dialog::backdrop{background:rgba(8,24,15,.65);backdrop-filter:blur(5px)}
         <div class="tw"><table><thead><tr><th>Photo</th><th>Bien</th><th>Type</th><th>Prix</th><th>Surface</th><th>Pièces</th><th>Statut</th><th></th></tr></thead><tbody id="pbody"></tbody></table></div>
       </section>
 
+
+      <!-- Tâches -->
+      <section id="t-tasks" hidden>
+        <div class="head"><h2>Tâches</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-o" id="planBtn" type="button">Importer le plan de 30 jours</button><button class="btn btn-p" id="addTask" type="button">+ Ajouter une tâche</button></div></div>
+        <div class="chips" id="tCats" role="group" aria-label="Catégorie"></div>
+        <div class="chips" id="tFilt" role="group" aria-label="Filtre"></div>
+        <div class="listbox" id="tList"></div>
+      </section>
+
+      <!-- Carnet -->
+      <section id="t-book" hidden>
+        <div class="head"><h2>Carnet de contacts</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-o" id="csvBook" type="button">Exporter (CSV)</button><button class="btn btn-p" id="addBook" type="button">+ Ajouter</button></div></div>
+        <div class="chips" id="bKinds" role="group" aria-label="Type de contact"></div>
+        <div class="bar"><input id="bq" type="search" placeholder="Rechercher un nom, un quartier, une société, un téléphone…" aria-label="Rechercher"><select id="bs" aria-label="Filtrer par statut"><option value="">Tous les statuts</option></select></div>
+        <div class="tw"><table><thead><tr><th>Contact</th><th>Type</th><th>Zone</th><th>Statut</th><th>Prochain contact</th><th>Notes</th><th></th></tr></thead><tbody id="bbody"></tbody></table></div>
+      </section>
+
+      <!-- Groupes -->
+      <section id="t-groups" hidden>
+        <div class="head"><h2>Groupes WhatsApp et Facebook</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-o" id="csvGroups" type="button">Exporter (CSV)</button><button class="btn btn-p" id="addGroup" type="button">+ Ajouter un groupe</button></div></div>
+        <div class="chips" id="gPlat" role="group" aria-label="Plateforme"></div>
+        <div class="tw"><table><thead><tr><th>Groupe</th><th>Plateforme</th><th>Thème</th><th>Membres</th><th>Statut</th><th>Dernière publication</th><th>À publier le</th><th></th></tr></thead><tbody id="gbody"></tbody></table></div>
+      </section>
+
       <!-- Aide -->
       <section id="t-help" hidden class="help">
         <div class="head"><h2>Aide</h2></div>
@@ -221,6 +275,9 @@ dialog::backdrop{background:rgba(8,24,15,.65);backdrop-filter:blur(5px)}
           <ul>
             <li><b>Biens</b> : ajoutez un bien, ses photos, son prix, ses avantages. Cochez « Publié sur le site » pour qu'il apparaisse. Sans cette case, il reste en brouillon.</li>
             <li><b>Contacts et rendez-vous</b> : chaque demande de visite faite sur le site arrive ici. Changez le statut au fur et à mesure (nouveau, contacté, rendez-vous confirmé…).</li>
+            <li><b>Tâches</b> : votre liste de travail (marketing digital, vente, recherche de biens). « Importer le plan de 30 jours » ajoute les tâches de la stratégie avec leurs dates. Cochez une tâche quand elle est faite.</li>
+            <li><b>Carnet</b> : propriétaires, promoteurs, notaires, agences, apporteurs d'affaires. Notez le statut et la date du prochain contact : les relances en retard apparaissent sur le tableau de bord.</li>
+            <li><b>Groupes</b> : vos groupes WhatsApp et Facebook (lien, thème, règles, dernière publication, prochaine publication).</li>
             <li><b>Photos</b> : elles sont réduites automatiquement (1600 px) pour que le site reste rapide. La première photo est la photo principale.</li>
             <li><b>Sécurité</b> : seul l'e-mail administrateur peut modifier les données. Ne partagez pas votre mot de passe.</li>
           </ul>
@@ -293,6 +350,87 @@ dialog::backdrop{background:rgba(8,24,15,.65);backdrop-filter:blur(5px)}
   </form>
 </dialog>
 
+
+<!-- Fenêtre tâche -->
+<dialog id="dTask" aria-labelledby="dtTitle">
+  <form id="fTask" method="dialog" novalidate>
+    <div class="dh"><h3 id="dtTitle">Tâche</h3><button class="btn btn-o btn-s" type="button" data-close>Fermer</button></div>
+    <div class="db">
+      <label class="fl" for="tf-title">Tâche<input id="tf-title" required placeholder="Publier la vidéo du bien UI-003"></label>
+      <div class="g2">
+        <label class="fl" for="tf-cat">Catégorie<select id="tf-cat"></select></label>
+        <label class="fl" for="tf-prio">Priorité<select id="tf-prio"><option value="haute">Haute</option><option value="normale">Normale</option><option value="basse">Basse</option></select></label>
+      </div>
+      <div class="g2">
+        <label class="fl" for="tf-due">Échéance<input id="tf-due" type="date"></label>
+        <label class="fl" for="tf-status">Statut<select id="tf-status"><option value="à faire">À faire</option><option value="en cours">En cours</option><option value="fait">Fait</option></select></label>
+      </div>
+      <label class="fl" for="tf-notes">Notes<textarea id="tf-notes"></textarea></label>
+      <div class="err" id="tf-err" role="alert"></div>
+    </div>
+    <div class="df"><button class="btn btn-d" type="button" id="tf-del" hidden>Supprimer</button><span style="flex:1"></span><button class="btn btn-o" type="button" data-close>Annuler</button><button class="btn btn-p" type="submit" id="tf-save">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<!-- Fenêtre carnet -->
+<dialog id="dBook" aria-labelledby="dbTitle">
+  <form id="fBook" method="dialog" novalidate>
+    <div class="dh"><h3 id="dbTitle">Contact du carnet</h3><button class="btn btn-o btn-s" type="button" data-close>Fermer</button></div>
+    <div class="db">
+      <div class="g2">
+        <label class="fl" for="bf-name">Nom<input id="bf-name" required></label>
+        <label class="fl" for="bf-kind">Type<select id="bf-kind"></select></label>
+      </div>
+      <div class="g2">
+        <label class="fl" for="bf-company">Société ou agence<input id="bf-company" placeholder="Promotion X, Étude notariale Y"></label>
+        <label class="fl" for="bf-zone">Zone ou quartier<input id="bf-zone" placeholder="Bordj El Kifan"></label>
+      </div>
+      <div class="g2">
+        <label class="fl" for="bf-phone">Téléphone<input id="bf-phone" type="tel" inputmode="tel"></label>
+        <label class="fl" for="bf-email">E-mail<input id="bf-email" type="email"></label>
+      </div>
+      <div class="g2">
+        <label class="fl" for="bf-status">Statut<select id="bf-status"></select></label>
+        <label class="fl" for="bf-source">Origine<input id="bf-source" placeholder="Ouedkniss, porte-à-porte, recommandation"></label>
+      </div>
+      <div class="g2">
+        <label class="fl" for="bf-last">Dernier contact<input id="bf-last" type="date"></label>
+        <label class="fl" for="bf-next">Prochain contact<input id="bf-next" type="date"></label>
+      </div>
+      <label class="fl" for="bf-notes">Notes (bien proposé, prix, remarques…)<textarea id="bf-notes"></textarea></label>
+      <div class="err" id="bf-err" role="alert"></div>
+    </div>
+    <div class="df"><button class="btn btn-d" type="button" id="bf-del" hidden>Supprimer</button><span style="flex:1"></span><button class="btn btn-o" type="button" data-close>Annuler</button><button class="btn btn-p" type="submit" id="bf-save">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<!-- Fenêtre groupe -->
+<dialog id="dGroup" aria-labelledby="dgTitle">
+  <form id="fGroup" method="dialog" novalidate>
+    <div class="dh"><h3 id="dgTitle">Groupe</h3><button class="btn btn-o btn-s" type="button" data-close>Fermer</button></div>
+    <div class="db">
+      <label class="fl" for="gf-name">Nom du groupe<input id="gf-name" required placeholder="Immobilier Alger Est"></label>
+      <div class="g2">
+        <label class="fl" for="gf-plat">Plateforme<select id="gf-plat"></select></label>
+        <label class="fl" for="gf-status">Statut<select id="gf-status"></select></label>
+      </div>
+      <label class="fl" for="gf-url">Lien du groupe<input id="gf-url" type="url" inputmode="url" placeholder="https://chat.whatsapp.com/… ou https://facebook.com/groups/…"></label>
+      <div class="g2">
+        <label class="fl" for="gf-topic">Thème<input id="gf-topic" placeholder="Vente, location, Bordj El Kifan…"></label>
+        <label class="fl" for="gf-members">Nombre de membres<input id="gf-members" type="number" min="0" inputmode="numeric"></label>
+      </div>
+      <div class="g2">
+        <label class="fl" for="gf-last">Dernière publication<input id="gf-last" type="date"></label>
+        <label class="fl" for="gf-next">À publier le<input id="gf-next" type="date"></label>
+      </div>
+      <label class="fl" for="gf-rules">Règles du groupe (jours autorisés, liens, prix…)<textarea id="gf-rules"></textarea></label>
+      <label class="fl" for="gf-notes">Notes<textarea id="gf-notes"></textarea></label>
+      <div class="err" id="gf-err" role="alert"></div>
+    </div>
+    <div class="df"><button class="btn btn-d" type="button" id="gf-del" hidden>Supprimer</button><span style="flex:1"></span><button class="btn btn-o" type="button" data-close>Annuler</button><button class="btn btn-p" type="submit" id="gf-save">Enregistrer</button></div>
+  </form>
+</dialog>
+
 <!-- Confirmation -->
 <dialog id="dConf" style="width:min(440px,calc(100% - 16px))">
   <div class="db"><h3 id="cfT">Confirmer</h3><p id="cfP" style="color:var(--muted)"></p>
@@ -316,7 +454,7 @@ const dFR = (d,o) => d ? new Date(d.length===10?d+'T12:00:00':d).toLocaleDateStr
 const toast = (t,bad) => {const n=document.createElement('div');n.className='toast'+(bad?' bad':'');n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),bad?4500:2400);};
 const waNum = p => { let d=String(p||'').replace(/\D/g,''); if(d.startsWith('0'))d='213'+d.slice(1); return d; };
 
-let sb, props = [], leads = [];
+let sb, props = [], leads = [], tasks = [], book = [], groups = [], crmReady = true;
 
 /* ---------- Démarrage ---------- */
 function show(id){['noconf','login','app'].forEach(k=>$('#'+k).hidden=k!==id);}
@@ -369,28 +507,33 @@ $('#newPassForm').addEventListener('submit', async e=>{
   $('#newPassForm').hidden=true;$('#loginForm').hidden=false;
   if(data.session) await enter(data.session);
 });
-$('#logout').onclick = async ()=>{ await sb.auth.signOut(); leads=[];props=[]; show('login'); };
+$('#logout').onclick = async ()=>{ await sb.auth.signOut(); leads=[];props=[];tasks=[];book=[];groups=[]; show('login'); };
 
 /* ---------- Onglets ---------- */
 function tab(name){
   $$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===name));
-  ['dash','leads','props','help'].forEach(k=>$('#t-'+k).hidden=k!==name);
+  ['dash','leads','props','tasks','book','groups','help'].forEach(k=>$('#t-'+k).hidden=k!==name);
 }
 $$('.tab').forEach(t=>t.onclick=()=>tab(t.dataset.tab));
 $('#refresh').onclick=()=>loadAll(true);
 
 /* ---------- Données ---------- */
 async function loadAll(manual){
-  const [p,l] = await Promise.all([
+  const [p,l,t,b,g] = await Promise.all([
     sb.from('properties').select('*').order('sort',{ascending:true}).order('id',{ascending:false}),
-    sb.from('leads').select('*').order('created_at',{ascending:false}).limit(2000)
+    sb.from('leads').select('*').order('created_at',{ascending:false}).limit(2000),
+    sb.from('tasks').select('*').order('id',{ascending:false}).limit(3000),
+    sb.from('network').select('*').order('id',{ascending:false}).limit(5000),
+    sb.from('community_groups').select('*').order('id',{ascending:false}).limit(1000)
   ]);
   if(p.error||l.error){toast("Les données n'ont pas pu être chargées. Avez-vous lancé le fichier SQL ?",true);return;}
   props=p.data||[];leads=l.data||[];
+  crmReady=!(t.error||b.error||g.error);
+  tasks=crmReady?(t.data||[]):[];book=crmReady?(b.data||[]):[];groups=crmReady?(g.data||[]):[];
   renderAll();
   if(manual)toast('Données à jour');
 }
-function renderAll(){renderDash();renderLeads();renderProps();}
+function renderAll(){renderDash();renderLeads();renderProps();renderTasks();renderBook();renderGroups();}
 const propById = id => props.find(p=>p.id===id);
 
 /* ---------- Tableau de bord ---------- */
@@ -406,11 +549,15 @@ function renderDash(){
     ['Nouveaux contacts',news,'à rappeler'],
     ['Rendez-vous à venir',upcoming.length,'visites prévues'],
     ['Contacts ce mois-ci',month,'sur '+leads.length+' au total'],
-    ['Biens publiés',pub,'sur '+props.length+' biens']
+    ['Biens publiés',pub,'sur '+props.length+' biens'],
+    ['Tâches du jour',openTasks().filter(t=>t.due_date&&t.due_date<=today).length,openTasks().filter(t=>t.due_date&&t.due_date<today).length+' en retard'],
+    ['Contacts à relancer',book.filter(needFollow).length,'dans le carnet'],
+    ['Mandats signés',book.filter(x=>x.status==='mandat signé').length,'propriétaires et promoteurs']
   ].map(k=>`<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
   $('#up').innerHTML=upcoming.length?upcoming.slice(0,8).map(l=>`<div class="item"><div class="d"><b>${dFR(l.visit_date,{day:'2-digit'})}</b><span>${dFR(l.visit_date,{month:'short'})}</span></div><div class="t"><b>${esc(l.name)}</b><span>${esc(l.slot||'Créneau à définir')} · ${esc(l.property_label||'Bien à choisir')}</span></div><button class="btn btn-o btn-s" data-edit-lead="${l.id}">Ouvrir</button></div>`).join(''):'<div class="empty">Aucun rendez-vous prévu pour le moment.</div>';
   $('#last').innerHTML=leads.length?leads.slice(0,5).map(l=>`<div class="item"><div class="t"><b>${esc(l.name)}</b><span>${esc(l.phone)} · ${dFR(l.created_at)}</span></div><span class="pill ${l.status==='nouveau'?'on':'off'}">${STATUS_LABEL[l.status]||esc(l.status)}</span><button class="btn btn-o btn-s" data-edit-lead="${l.id}">Ouvrir</button></div>`).join(''):'<div class="empty">Aucun contact pour le moment. Les demandes de visite du site arrivent ici.</div>';
   const b=$('#b-new');b.textContent=news;b.hidden=!news;
+  renderDashCrm();
 }
 
 /* ---------- Contacts ---------- */
@@ -571,9 +718,254 @@ $('#pf-del').onclick=()=>{
   });
 };
 
+
+/* =====================================================================
+   CRM : tâches, carnet de contacts, groupes
+   ===================================================================== */
+const TCATS=['Marketing digital','Vente','Recherche de biens','Administratif','Autre'];
+const BKINDS=['Propriétaire','Promoteur','Notaire','Agence',"Apporteur d'affaires",'Acheteur','Autre'];
+const BSTATUS=['à contacter','contacté','à relancer','rdv fixé','mandat signé','partenaire','refus'];
+const BSTATUS_LABEL={'à contacter':'À contacter','contacté':'Contacté','à relancer':'À relancer','rdv fixé':'RDV fixé','mandat signé':'Mandat signé','partenaire':'Partenaire','refus':'Refus'};
+const GPLAT=['Facebook','WhatsApp','Instagram','TikTok','Telegram','Autre'];
+const GSTATUS=['à rejoindre','demande envoyée','membre','admin','quitté'];
+const GSTATUS_LABEL={'à rejoindre':'À rejoindre','demande envoyée':'Demande envoyée','membre':'Membre','admin':'Administrateur','quitté':'Quitté'};
+const PRIO_ORDER={haute:0,normale:1,basse:2};
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const warnHTML='<div class="setup" style="margin:14px">Les nouvelles tables ne sont pas encore créées. Dans Supabase, ouvrez <b>SQL Editor</b>, collez le contenu du fichier <b>supabase-upgrade-crm.sql</b> puis cliquez sur <b>Run</b>. Revenez ici et cliquez sur « Actualiser ».</div>';
+const openTasks=()=>tasks.filter(t=>t.status!=='fait');
+const needFollow=x=>!['refus','mandat signé'].includes(x.status)&&x.next_contact&&x.next_contact<=isoToday();
+const tel=p=>String(p||'').replace(/[^\d+]/g,'');
+function contactLinks(phone){
+  if(!phone)return '';
+  return `<span class="lk"><a href="tel:${esc(tel(phone))}">Appeler</a><a href="https://wa.me/${waNum(phone)}" target="_blank" rel="noopener">WhatsApp</a></span>`;
+}
+function dueTag(d,done){
+  if(!d)return '';
+  const t=isoToday();
+  const cls=done?'':(d<t?'late':d===t?'today':'');
+  return `<span class="tag ${cls}">${d<t&&!done?'En retard · ':d===t&&!done?'Aujourd’hui · ':''}${dFR(d,{day:'2-digit',month:'short'})}</span>`;
+}
+function fillSel(id,list,labels){$(id).innerHTML=list.map(v=>`<option value="${esc(v)}">${esc((labels&&labels[v])||v)}</option>`).join('');}
+function chipRow(id,items,cur,cb){
+  const el=$(id);
+  el.innerHTML=items.map(([v,l])=>`<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${v===cur}">${esc(l)}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('.chip');if(b)cb(b.dataset.v);};
+}
+function csvDownload(name,head,cols,rows){
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv='\ufeff'+[head.map(q).join(';'),...rows.map(r=>cols.map(c=>q(r[c])).join(';'))].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name+'-'+isoToday()+'.csv';document.body.appendChild(a);a.click();a.remove();
+}
+async function saveRow(table,row,cur,dlg,okMsg,errEl,btn){
+  btn.disabled=true;
+  const res=cur?await sb.from(table).update(row).eq('id',cur.id):await sb.from(table).insert(row);
+  btn.disabled=false;
+  if(res.error){$(errEl).textContent="L'enregistrement a échoué. Vérifiez les champs.";return;}
+  $(dlg).close();await loadAll();toast(okMsg);
+}
+function delRow(table,title,text,cur,dlg){
+  confirmDlg(title,text,async()=>{const {error}=await sb.from(table).delete().eq('id',cur.id);if(error){toast('Suppression impossible.',true);return;}$(dlg).close();await loadAll();toast('Supprimé');});
+}
+
+/* ---------- Tâches ---------- */
+let tCat='',tFilt='open';
+function renderTasks(){
+  const today=isoToday();
+  const od=openTasks().filter(t=>t.due_date&&t.due_date<=today).length;
+  const b=$('#b-task');b.textContent=od;b.hidden=!od;
+  chipRow('#tCats',[['','Toutes'],...TCATS.map(c=>[c,c])],tCat,v=>{tCat=v;renderTasks();});
+  chipRow('#tFilt',[['open','À faire'],['today','Aujourd’hui et en retard'],['week','7 prochains jours'],['done','Faites'],['all','Toutes']],tFilt,v=>{tFilt=v;renderTasks();});
+  if(!crmReady){$('#tList').innerHTML=warnHTML;return;}
+  let list=tasks.filter(t=>!tCat||t.category===tCat);
+  if(tFilt==='open')list=list.filter(t=>t.status!=='fait');
+  else if(tFilt==='today')list=list.filter(t=>t.status!=='fait'&&t.due_date&&t.due_date<=today);
+  else if(tFilt==='week')list=list.filter(t=>t.status!=='fait'&&t.due_date&&t.due_date>=today&&t.due_date<=addDays(today,7));
+  else if(tFilt==='done')list=list.filter(t=>t.status==='fait');
+  list.sort((x,y)=>(x.status==='fait')-(y.status==='fait')||(x.due_date||'9999').localeCompare(y.due_date||'9999')||PRIO_ORDER[x.priority]-PRIO_ORDER[y.priority]);
+  $('#tList').innerHTML=list.length?list.map(t=>`<div class="tk ${t.status==='fait'?'done':''}">
+    <input type="checkbox" data-tk-done="${t.id}" ${t.status==='fait'?'checked':''} aria-label="Marquer comme fait : ${esc(t.title)}">
+    <div class="t"><b>${esc(t.title)}</b><span><span class="tag">${esc(t.category)}</span>${t.priority==='haute'?'<span class="tag hi">Priorité haute</span>':''}${t.status==='en cours'?'<span class="tag today">En cours</span>':''}${dueTag(t.due_date,t.status==='fait')}${esc((t.notes||'').slice(0,90))}</span></div>
+    <button class="btn btn-o btn-s" data-edit-task="${t.id}" type="button">Modifier</button></div>`).join(''):'<div class="empty" style="padding:18px">Aucune tâche ici. Cliquez sur « Importer le plan de 30 jours » ou « + Ajouter une tâche ».</div>';
+}
+let curTask=null;
+function openTaskDlg(t){
+  curTask=t;$('#dtTitle').textContent=t?'Modifier la tâche':'Nouvelle tâche';
+  fillSel('#tf-cat',TCATS);
+  const v=t||{title:'',category:tCat||'Marketing digital',priority:'normale',status:'à faire',due_date:isoToday(),notes:''};
+  $('#tf-title').value=v.title;$('#tf-cat').value=v.category;$('#tf-prio').value=v.priority;$('#tf-status').value=v.status;$('#tf-due').value=v.due_date||'';$('#tf-notes').value=v.notes||'';
+  $('#tf-err').textContent='';$('#tf-del').hidden=!t;$('#dTask').showModal();
+}
+$('#addTask').onclick=()=>{if(!crmReady){toast('Lancez d’abord supabase-upgrade-crm.sql',true);return;}openTaskDlg(null);};
+$('#fTask').addEventListener('submit',e=>{
+  e.preventDefault();const title=$('#tf-title').value.trim();
+  if(!title){$('#tf-err').textContent='Écrivez la tâche.';return;}
+  const st=$('#tf-status').value;
+  const row={title,category:$('#tf-cat').value,priority:$('#tf-prio').value,status:st,due_date:$('#tf-due').value||null,notes:$('#tf-notes').value.trim(),
+    done_at:st==='fait'?(curTask&&curTask.done_at)||new Date().toISOString():null};
+  saveRow('tasks',row,curTask,'#dTask','Tâche enregistrée','#tf-err',$('#tf-save'));
+});
+$('#tf-del').onclick=()=>delRow('tasks','Supprimer cette tâche ?',`« ${curTask.title} » sera supprimée.`,curTask,'#dTask');
+
+const PLAN=[
+ [0,'Administratif','haute','Vérifier ma situation d’agrément auprès de la direction du logement de la wilaya d’Alger (ou de l’agence qui me couvre)'],
+ [0,'Marketing digital','haute','Relier le site à Supabase (config.js) et tester une demande de visite'],
+ [0,'Recherche de biens','haute','Lister 30 annonces de particuliers sur Ouedkniss dans mes 3 quartiers (nom, téléphone, prix, date)'],
+ [1,'Recherche de biens','haute','Appeler 15 propriétaires avec le script du premier contact'],
+ [1,'Recherche de biens','normale','Imprimer 200 cartes de visite et 50 affichettes « Je cherche des biens pour mes clients »'],
+ [1,'Marketing digital','normale','Créer la fiche Google Business Profile (Urban Immo, Bordj El Kifan)'],
+ [1,'Marketing digital','normale','Mettre le lien du site dans les bios Instagram, TikTok et Facebook'],
+ [2,'Administratif','haute','Écrire le modèle de mandat (3 mois) et le barème d’honoraires, à faire relire par un notaire'],
+ [2,'Recherche de biens','normale','Porte-à-porte rue 1 : gardien, syndic et 5 commerçants'],
+ [4,'Marketing digital','normale','Tourner et publier la première visite vidéo (80 secondes)'],
+ [6,'Vente','normale','Visiter 10 biens en vente comme acheteur : noter prix demandé, état, rapidité de réponse'],
+ [6,'Recherche de biens','haute','Semaine 1 : 75 appels aux propriétaires'],
+ [6,'Vente','haute','Bilan semaine 1 : mandats signés (cible 3)'],
+ [7,'Marketing digital','normale','Publier 3 vidéos TikTok et Instagram cette semaine'],
+ [9,'Recherche de biens','normale','Recruter 5 commerçants ou gardiens comme apporteurs d’affaires'],
+ [10,'Marketing digital','normale','Publier le modèle « Conseil propriétaire » en français et en arabe'],
+ [13,'Recherche de biens','haute','Semaine 2 : 75 appels aux propriétaires'],
+ [13,'Vente','haute','8 rendez-vous propriétaires réalisés ; bilan semaine 2 : mandats signés (cible 9)'],
+ [14,'Recherche de biens','haute','Visiter 3 bureaux de vente de promoteurs et récupérer les dossiers des programmes'],
+ [14,'Recherche de biens','normale','Contacter 4 agences pour proposer du co-courtage (50/50)'],
+ [16,'Recherche de biens','normale','Visiter 5 études notariales avec carte et résumé d’une page'],
+ [17,'Recherche de biens','haute','Proposer une convention de commercialisation test (30 jours, 3 à 5 lots) à un promoteur'],
+ [20,'Recherche de biens','haute','Semaine 3 : 75 appels aux propriétaires'],
+ [20,'Vente','haute','Bilan semaine 3 : mandats signés (cible 17)'],
+ [21,'Marketing digital','normale','Demander un avis écrit à chaque client servi'],
+ [27,'Recherche de biens','haute','Semaine 4 : relancer tous les contacts du carnet'],
+ [27,'Vente','haute','Bilan semaine 4 : mandats signés (cible 24)'],
+ [28,'Marketing digital','normale','Publier un bien vendu ou loué (modèle 8)'],
+ [29,'Vente','normale','Bilan par source : garder les 2 méthodes les plus efficaces, arrêter les autres']
+];
+$('#planBtn').onclick=()=>{
+  if(!crmReady){toast('Lancez d’abord supabase-upgrade-crm.sql',true);return;}
+  confirmDlg('Importer le plan de 30 jours ?',`${PLAN.length} tâches seront ajoutées à partir d’aujourd’hui. Les tâches déjà présentes ne sont pas dupliquées.`,async()=>{
+    const have=new Set(tasks.map(t=>t.title));const t0=isoToday();
+    const rows=PLAN.filter(p=>!have.has(p[3])).map(p=>({title:p[3],category:p[1],priority:p[2],status:'à faire',due_date:addDays(t0,p[0]),notes:''}));
+    if(!rows.length){toast('Le plan est déjà importé');return;}
+    const {error}=await sb.from('tasks').insert(rows);
+    if(error){toast('Import impossible.',true);return;}
+    await loadAll();toast(rows.length+' tâches ajoutées');
+  });
+  $('#cfYes').textContent='Importer';
+};
+
+/* ---------- Carnet ---------- */
+let bKind='';
+$('#bs').innerHTML+=BSTATUS.map(s=>`<option value="${s}">${BSTATUS_LABEL[s]}</option>`).join('');
+$('#bq').addEventListener('input',renderBook);$('#bs').addEventListener('change',renderBook);
+function renderBook(){
+  chipRow('#bKinds',[['','Tous'],...BKINDS.map(k=>[k,k])],bKind,v=>{bKind=v;renderBook();});
+  if(!crmReady){$('#bbody').innerHTML='<tr><td colspan="7">'+warnHTML+'</td></tr>';return;}
+  const q=$('#bq').value.trim().toLowerCase(),bs=$('#bs').value;
+  const list=book.filter(x=>(!bKind||x.kind===bKind)&&(!bs||x.status===bs)&&(!q||[x.name,x.company,x.zone,x.phone,x.notes].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(needFollow(b)-needFollow(a))||(a.next_contact||'9999').localeCompare(b.next_contact||'9999'));
+  $('#bbody').innerHTML=list.length?list.map(x=>`<tr>
+    <td><b>${esc(x.name)}</b>${x.company?`<span class="sm">${esc(x.company)}</span>`:''}${x.phone?`<span class="sm">${esc(x.phone)}</span>${contactLinks(x.phone)}`:''}</td>
+    <td>${esc(x.kind)}</td><td>${esc(x.zone)}</td>
+    <td><select data-bst="${x.id}" aria-label="Statut">${BSTATUS.map(s=>`<option value="${s}" ${s===x.status?'selected':''}>${BSTATUS_LABEL[s]}</option>`).join('')}</select></td>
+    <td>${x.next_contact?dueTag(x.next_contact,['refus','mandat signé'].includes(x.status)):'<span class="sm">À planifier</span>'}${x.last_contact?`<span class="sm">Dernier : ${dFR(x.last_contact,{day:'2-digit',month:'short'})}</span>`:''}</td>
+    <td style="max-width:260px"><span class="sm">${esc((x.notes||'').slice(0,140))}</span></td>
+    <td class="acts"><button class="btn btn-o btn-s" data-bdone="${x.id}" type="button" title="Contacté aujourd’hui, relance dans 3 jours">✓ Contacté</button> <button class="btn btn-o btn-s" data-edit-book="${x.id}" type="button">Modifier</button></td></tr>`).join('')
+    :'<tr><td colspan="7" class="empty" style="padding:18px">Aucun contact. Ajoutez vos propriétaires, promoteurs, notaires et agences.</td></tr>';
+}
+let curBook=null;
+function openBookDlg(x){
+  curBook=x;$('#dbTitle').textContent=x?'Modifier le contact':'Nouveau contact du carnet';
+  fillSel('#bf-kind',BKINDS);fillSel('#bf-status',BSTATUS,BSTATUS_LABEL);
+  const v=x||{name:'',kind:bKind||'Propriétaire',company:'',zone:'',phone:'',email:'',status:'à contacter',source:'',last_contact:'',next_contact:addDays(isoToday(),1),notes:''};
+  $('#bf-name').value=v.name;$('#bf-kind').value=v.kind;$('#bf-company').value=v.company||'';$('#bf-zone').value=v.zone||'';$('#bf-phone').value=v.phone||'';$('#bf-email').value=v.email||'';
+  $('#bf-status').value=v.status;$('#bf-source').value=v.source||'';$('#bf-last').value=v.last_contact||'';$('#bf-next').value=v.next_contact||'';$('#bf-notes').value=v.notes||'';
+  $('#bf-err').textContent='';$('#bf-del').hidden=!x;$('#dBook').showModal();
+}
+$('#addBook').onclick=()=>{if(!crmReady){toast('Lancez d’abord supabase-upgrade-crm.sql',true);return;}openBookDlg(null);};
+$('#fBook').addEventListener('submit',e=>{
+  e.preventDefault();const name=$('#bf-name').value.trim();
+  if(!name){$('#bf-err').textContent='Le nom est obligatoire.';return;}
+  const row={name,kind:$('#bf-kind').value,company:$('#bf-company').value.trim(),zone:$('#bf-zone').value.trim(),phone:$('#bf-phone').value.trim(),email:$('#bf-email').value.trim(),
+    status:$('#bf-status').value,source:$('#bf-source').value.trim(),last_contact:$('#bf-last').value||null,next_contact:$('#bf-next').value||null,notes:$('#bf-notes').value.trim()};
+  saveRow('network',row,curBook,'#dBook','Contact enregistré','#bf-err',$('#bf-save'));
+});
+$('#bf-del').onclick=()=>delRow('network','Supprimer ce contact ?',`${curBook.name} sera supprimé du carnet.`,curBook,'#dBook');
+$('#csvBook').onclick=()=>csvDownload('carnet-urban-immo',['Nom','Type','Société','Téléphone','E-mail','Zone','Statut','Dernier contact','Prochain contact','Origine','Notes'],['name','kind','company','phone','email','zone','status','last_contact','next_contact','source','notes'],book);
+
+/* ---------- Groupes ---------- */
+let gPl='';
+function renderGroups(){
+  chipRow('#gPlat',[['','Toutes'],...GPLAT.map(k=>[k,k])],gPl,v=>{gPl=v;renderGroups();});
+  if(!crmReady){$('#gbody').innerHTML='<tr><td colspan="8">'+warnHTML+'</td></tr>';return;}
+  const list=groups.filter(g=>!gPl||g.platform===gPl).sort((a,b)=>(a.next_post||'9999').localeCompare(b.next_post||'9999'));
+  $('#gbody').innerHTML=list.length?list.map(g=>`<tr>
+    <td><b>${esc(g.name)}</b>${g.url?`<span class="lk"><a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">Ouvrir le groupe</a></span>`:''}${g.rules?`<span class="sm">Règles : ${esc(g.rules.slice(0,90))}</span>`:''}</td>
+    <td>${esc(g.platform)}</td><td>${esc(g.topic)}</td><td>${g.members?fmt(g.members):''}</td>
+    <td><select data-gst="${g.id}" aria-label="Statut">${GSTATUS.map(s=>`<option value="${s}" ${s===g.status?'selected':''}>${GSTATUS_LABEL[s]}</option>`).join('')}</select></td>
+    <td>${g.last_post?dFR(g.last_post,{day:'2-digit',month:'short'}):'<span class="sm">Jamais</span>'}</td>
+    <td>${g.next_post?dueTag(g.next_post,false):'<span class="sm">À planifier</span>'}</td>
+    <td class="acts"><button class="btn btn-o btn-s" data-gdone="${g.id}" type="button" title="Publié aujourd’hui, prochaine publication dans 3 jours">✓ Publié</button> <button class="btn btn-o btn-s" data-edit-group="${g.id}" type="button">Modifier</button></td></tr>`).join('')
+    :'<tr><td colspan="8" class="empty" style="padding:18px">Aucun groupe. Ajoutez vos groupes WhatsApp et Facebook d’immobilier à Alger.</td></tr>';
+}
+let curGroup=null;
+function openGroupDlg(g){
+  curGroup=g;$('#dgTitle').textContent=g?'Modifier le groupe':'Nouveau groupe';
+  fillSel('#gf-plat',GPLAT);fillSel('#gf-status',GSTATUS,GSTATUS_LABEL);
+  const v=g||{name:'',platform:gPl||'Facebook',status:'à rejoindre',url:'',topic:'',members:'',last_post:'',next_post:'',rules:'',notes:''};
+  $('#gf-name').value=v.name;$('#gf-plat').value=v.platform;$('#gf-status').value=v.status;$('#gf-url').value=v.url||'';$('#gf-topic').value=v.topic||'';
+  $('#gf-members').value=v.members||'';$('#gf-last').value=v.last_post||'';$('#gf-next').value=v.next_post||'';$('#gf-rules').value=v.rules||'';$('#gf-notes').value=v.notes||'';
+  $('#gf-err').textContent='';$('#gf-del').hidden=!g;$('#dGroup').showModal();
+}
+$('#addGroup').onclick=()=>{if(!crmReady){toast('Lancez d’abord supabase-upgrade-crm.sql',true);return;}openGroupDlg(null);};
+$('#fGroup').addEventListener('submit',e=>{
+  e.preventDefault();const name=$('#gf-name').value.trim();
+  if(!name){$('#gf-err').textContent='Le nom du groupe est obligatoire.';return;}
+  const url=$('#gf-url').value.trim();
+  if(url&&!/^https?:\/\//i.test(url)){$('#gf-err').textContent='Le lien doit commencer par https://';return;}
+  const row={name,platform:$('#gf-plat').value,status:$('#gf-status').value,url,topic:$('#gf-topic').value.trim(),members:+$('#gf-members').value||0,
+    last_post:$('#gf-last').value||null,next_post:$('#gf-next').value||null,rules:$('#gf-rules').value.trim(),notes:$('#gf-notes').value.trim()};
+  saveRow('community_groups',row,curGroup,'#dGroup','Groupe enregistré','#gf-err',$('#gf-save'));
+});
+$('#gf-del').onclick=()=>delRow('community_groups','Supprimer ce groupe ?',`« ${curGroup.name} » sera supprimé de la liste.`,curGroup,'#dGroup');
+$('#csvGroups').onclick=()=>csvDownload('groupes-urban-immo',['Nom','Plateforme','Lien','Thème','Membres','Statut','Dernière publication','À publier le','Règles','Notes'],['name','platform','url','topic','members','status','last_post','next_post','rules','notes'],groups);
+
+/* ---------- Tableau de bord : blocs CRM ---------- */
+function renderDashCrm(){
+  const today=isoToday();
+  if(!crmReady){['#dTasks','#dFollow','#dGroups'].forEach(s=>$(s).innerHTML='<div class="empty">Lancez supabase-upgrade-crm.sql pour activer cette partie.</div>');return;}
+  const tt=openTasks().filter(t=>t.due_date&&t.due_date<=addDays(today,1)).sort((a,b)=>a.due_date.localeCompare(b.due_date)||PRIO_ORDER[a.priority]-PRIO_ORDER[b.priority]).slice(0,6);
+  $('#dTasks').innerHTML=tt.length?tt.map(t=>`<div class="item"><input type="checkbox" data-tk-done="${t.id}" style="width:22px;height:22px;min-height:0;accent-color:var(--gold)" aria-label="Marquer comme fait"><div class="t"><b>${esc(t.title)}</b><span>${esc(t.category)} · ${dueTag(t.due_date,false)}</span></div></div>`).join(''):'<div class="empty">Rien d’urgent. Importez le plan de 30 jours dans l’onglet Tâches.</div>';
+  const ff=book.filter(needFollow).slice(0,6);
+  $('#dFollow').innerHTML=ff.length?ff.map(x=>`<div class="item"><div class="t"><b>${esc(x.name)}</b><span>${esc(x.kind)}${x.zone?' · '+esc(x.zone):''} · ${dueTag(x.next_contact,false)}</span></div>${x.phone?contactLinks(x.phone):''}</div>`).join(''):'<div class="empty">Aucune relance en retard.</div>';
+  const gg=groups.filter(g=>g.status!=='quitté'&&g.next_post&&g.next_post<=today).slice(0,6);
+  $('#dGroups').innerHTML=gg.length?gg.map(g=>`<div class="item"><div class="t"><b>${esc(g.name)}</b><span>${esc(g.platform)} · ${dueTag(g.next_post,false)}</span></div>${g.url?`<span class="lk"><a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">Ouvrir</a></span>`:''}</div>`).join(''):'<div class="empty">Aucun groupe à alimenter aujourd’hui.</div>';
+}
+
+/* ---------- Clics et changements (CRM) ---------- */
+document.addEventListener('click',async e=>{
+  const dn=e.target.closest('[data-tk-done]');
+  if(dn){const t=tasks.find(x=>x.id==dn.dataset.tkDone);if(!t)return;
+    const done=dn.checked;const {error}=await sb.from('tasks').update({status:done?'fait':'à faire',done_at:done?new Date().toISOString():null}).eq('id',t.id);
+    if(error){toast('Mise à jour impossible.',true);dn.checked=!done;return;}await loadAll();return;}
+  const et=e.target.closest('[data-edit-task]');if(et){openTaskDlg(tasks.find(x=>x.id==et.dataset.editTask));return;}
+  const eb=e.target.closest('[data-edit-book]');if(eb){openBookDlg(book.find(x=>x.id==eb.dataset.editBook));return;}
+  const eg=e.target.closest('[data-edit-group]');if(eg){openGroupDlg(groups.find(x=>x.id==eg.dataset.editGroup));return;}
+  const bd=e.target.closest('[data-bdone]');
+  if(bd){const x=book.find(r=>r.id==bd.dataset.bdone);const t=isoToday();
+    const {error}=await sb.from('network').update({last_contact:t,next_contact:addDays(t,3),status:x.status==='à contacter'?'contacté':x.status}).eq('id',x.id);
+    if(error){toast('Mise à jour impossible.',true);return;}await loadAll();toast('Relance dans 3 jours');return;}
+  const gd=e.target.closest('[data-gdone]');
+  if(gd){const g=groups.find(r=>r.id==gd.dataset.gdone);const t=isoToday();
+    const {error}=await sb.from('community_groups').update({last_post:t,next_post:addDays(t,3)}).eq('id',g.id);
+    if(error){toast('Mise à jour impossible.',true);return;}await loadAll();toast('Prochaine publication dans 3 jours');return;}
+});
+document.addEventListener('change',async e=>{
+  const s=e.target.closest('[data-bst]');
+  if(s){const {error}=await sb.from('network').update({status:s.value}).eq('id',s.dataset.bst);if(error){toast('Mise à jour impossible.',true);return;}await loadAll();return;}
+  const g=e.target.closest('[data-gst]');
+  if(g){const {error}=await sb.from('community_groups').update({status:g.value}).eq('id',g.dataset.gst);if(error){toast('Mise à jour impossible.',true);return;}await loadAll();}
+});
+
 /* ---------- Confirmation ---------- */
 let cfAct=null;
-function confirmDlg(t,p,act){$('#cfT').textContent=t;$('#cfP').textContent=p;cfAct=act;$('#dConf').showModal();}
+function confirmDlg(t,p,act){$('#cfYes').textContent='Supprimer';$('#cfT').textContent=t;$('#cfP').textContent=p;cfAct=act;$('#dConf').showModal();}
 $('#cfNo').onclick=()=>$('#dConf').close();
 $('#cfYes').onclick=async()=>{$('#dConf').close();if(cfAct)await cfAct();};
 </script>
