@@ -321,18 +321,25 @@ dialog::backdrop{background:rgba(8,24,15,.65);backdrop-filter:blur(5px)}
     <div class="db">
       <label class="fl" for="pf-title">Titre de l'annonce<input id="pf-title" placeholder="F4 lumineux, vue dégagée" required></label>
       <div class="g2">
-        <label class="fl" for="pf-type">Type<select id="pf-type"><option>Appartement</option><option>Villa</option><option>Terrain</option><option>Local</option></select></label>
+        <label class="fl" for="pf-deal">Transaction<select id="pf-deal"><option>Vente</option><option>Location</option><option>Location vacances</option></select></label>
+        <label class="fl" for="pf-type">Type de bien<select id="pf-type"></select></label>
+      </div>
+      <div class="g2">
+        <label class="fl" for="pf-layout">Typologie (F1, F2, F3…)<select id="pf-layout"></select></label>
+        <label class="fl" for="pf-cond">État du bien<select id="pf-cond"></select></label>
+      </div>
+      <div class="g2">
         <label class="fl" for="pf-loc">Quartier / commune<input id="pf-loc" placeholder="Bordj El Kifan, centre"></label>
+        <label class="fl" for="pf-price"><span id="pf-price-l">Prix (DA)</span><input id="pf-price" type="number" min="0" step="1000" inputmode="numeric" placeholder="24500000"></label>
       </div>
       <div class="g2">
-        <label class="fl" for="pf-price">Prix (DA)<input id="pf-price" type="number" min="0" step="100000" inputmode="numeric" placeholder="24500000"></label>
         <label class="fl" for="pf-m2">Surface (m²)<input id="pf-m2" type="number" min="0" inputmode="numeric"></label>
+        <label class="fl" for="pf-rooms">Pièces (rempli selon la typologie)<input id="pf-rooms" type="number" min="0" inputmode="numeric"></label>
       </div>
-      <div class="g2">
-        <label class="fl" for="pf-rooms">Pièces (0 pour un terrain)<input id="pf-rooms" type="number" min="0" inputmode="numeric"></label>
-        <label class="fl" for="pf-floor">Étage / précision<input id="pf-floor" placeholder="3e étage"></label>
-      </div>
-      <div><div class="fl" style="margin-bottom:6px">Avantages autour du bien</div><div class="ams" id="pf-am"></div></div>
+      <label class="fl" for="pf-floor">Étage / précision<input id="pf-floor" placeholder="3e étage, Rez-de-chaussée, Terrain 300 m², Façade 16 m"></label>
+      <div><div class="fl" style="margin-bottom:6px">Documents du bien (cochez ce que le propriétaire possède réellement)</div><div class="ams" id="pf-docs"></div></div>
+      <div><div class="fl" style="margin-bottom:6px">Conditions de vente</div><div class="ams" id="pf-terms"></div></div>
+      <div><div class="fl" style="margin-bottom:6px">Équipements et avantages du bien</div><div id="pf-am"></div></div>
       <label class="fl" for="pf-desc">Description<textarea id="pf-desc" placeholder="Séjour traversant, deux balcons, tramway à pied…"></textarea></label>
       <div class="g2">
         <label class="fl" for="pf-badge">Étiquette (facultatif)<input id="pf-badge" placeholder="Nouveau, Prix réduit, Vendu"></label>
@@ -443,7 +450,16 @@ dialog::backdrop{background:rgba(8,24,15,.65);backdrop-filter:blur(5px)}
 <script>
 const CFG = window.URBAN_CONFIG || {};
 const ADMIN = (CFG.ADMIN_EMAIL || '').toLowerCase();
-const AM = {tram:'Tramway',metro:'Métro',mosquee:'Mosquée',vue:'Vue dégagée',calme:'Quartier calme',cloture:'Clôturé',secure:'Sécurisé',commerces:'Commerces',ecoles:'Écoles',parking:'Parking'};
+const AM = {ascenseur:'Ascenseur',balcon:'Balcon',terrasse:'Terrasse',jardin:'Jardin',garage:'Garage',parking:'Parking',cave:'Cave / dépôt',cuisine:'Cuisine équipée',clim:'Climatisation',chauffage:'Chauffage central',gaz:'Gaz de ville',meuble:'Meublé',vue:'Vue dégagée',cloture:'Clôturé',secure:'Sécurisé',gardien:'Gardien / interphone',calme:'Quartier calme',tram:'Tramway',metro:'Métro',mosquee:'Mosquée',commerces:'Commerces',ecoles:'Écoles',hopital:'Clinique / hôpital',mer:'Proche de la mer'};
+const AMG=[['Dans le bien',['ascenseur','balcon','terrasse','jardin','garage','parking','cave','cuisine','clim','chauffage','gaz','meuble','vue']],['Résidence',['cloture','secure','gardien','calme']],['Autour du bien',['tram','metro','mosquee','commerces','ecoles','hopital','mer']]];
+const TYPES=[['Habitat',['Appartement','Duplex','Villa','Niveau de villa','Immeuble']],['Commerce et professionnel',['Local commercial','Bureau','Dépôt / Hangar']],['Terrains',['Terrain','Ferme']]];
+const LAYTYPES=['Appartement','Duplex','Villa','Niveau de villa'];
+const LAYOUTS=['Studio','F1','F2','F3','F4','F5','F6+'];
+const CONDS=['Neuf','Bon état','À rénover','En construction','Semi-fini'];
+const DOCS=['Acte notarié','Livret foncier','Acte administratif','Permis de construire','Certificat de conformité','Décision d’attribution'];
+const TERMS=['Prix négociable','Facilités de paiement','Crédit bancaire possible'];
+const UNIT={'Vente':'DA','Location':'DA / mois','Location vacances':'DA / nuit'};
+let biensReady=true;
 const STATUS = ['nouveau','contacté','rdv confirmé','visite faite','clos','perdu'];
 const STATUS_LABEL = {'nouveau':'Nouveau','contacté':'Contacté','rdv confirmé':'RDV confirmé','visite faite':'Visite faite','clos':'Clos (vendu)','perdu':'Perdu'};
 const $ = s => document.querySelector(s);
@@ -519,13 +535,15 @@ $('#refresh').onclick=()=>loadAll(true);
 
 /* ---------- Données ---------- */
 async function loadAll(manual){
-  const [p,l,t,b,g] = await Promise.all([
+  const [p,l,t,b,g,pr] = await Promise.all([
     sb.from('properties').select('*').order('sort',{ascending:true}).order('id',{ascending:false}),
     sb.from('leads').select('*').order('created_at',{ascending:false}).limit(2000),
     sb.from('tasks').select('*').order('id',{ascending:false}).limit(3000),
     sb.from('network').select('*').order('id',{ascending:false}).limit(5000),
-    sb.from('community_groups').select('*').order('id',{ascending:false}).limit(1000)
+    sb.from('community_groups').select('*').order('id',{ascending:false}).limit(1000),
+    sb.from('properties').select('deal,layout,cond,docs,terms').limit(1)
   ]);
+  biensReady=!pr.error;
   if(p.error||l.error){toast("Les données n'ont pas pu être chargées. Avez-vous lancé le fichier SQL ?",true);return;}
   props=p.data||[];leads=l.data||[];
   crmReady=!(t.error||b.error||g.error);
@@ -632,30 +650,42 @@ function renderProps(){
   $('#pbody').innerHTML=props.length?props.map(p=>`<tr>
     <td>${p.photos&&p.photos[0]?`<img class="thumb" src="${esc(p.photos[0])}" alt="">`:'<div class="thumb"></div>'}</td>
     <td><b>${esc(p.title)}</b><span class="sm">${esc(p.loc)}${p.badge?' · '+esc(p.badge):''}</span></td>
-    <td>${esc(p.type)}</td><td><b>${fmt(p.price)}</b> DA</td><td>${p.m2} m²</td><td>${p.rooms||'—'}</td>
+    <td>${p.deal&&p.deal!=='Vente'?esc(p.deal)+' · ':''}${esc(p.type)}${p.layout?' '+esc(p.layout):''}</td><td><b>${fmt(p.price)}</b> ${UNIT[p.deal||'Vente']||'DA'}</td><td>${p.m2} m²</td><td>${p.rooms||'—'}</td>
     <td><span class="pill ${p.published?'on':'off'}">${p.published?'Publié':'Brouillon'}</span></td>
     <td class="acts"><button class="btn btn-o btn-s" data-edit-prop="${p.id}">Modifier</button></td></tr>`).join('')
     :'<tr><td colspan="8" class="empty" style="text-align:center;padding:30px">Aucun bien pour le moment. Cliquez sur « Ajouter un bien ».</td></tr>';
 }
 $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-edit-prop]');if(b)openPropDlg(propById(+b.dataset.editProp));});
 $('#addProp').onclick=()=>openPropDlg(null);
-$('#pf-am').innerHTML=Object.entries(AM).map(([k,v])=>`<label><input type="checkbox" value="${k}"> ${v}</label>`).join('');
+const chk=(arr,v)=>arr.map(k=>`<label><input type="checkbox" value="${esc(k)}"> ${esc(v?v[k]:k)}</label>`).join('');
+$('#pf-am').innerHTML=AMG.map(([g,ks])=>`<div class="fl" style="margin:10px 0 6px;font-size:12px">${g}</div><div class="ams">${chk(ks,AM)}</div>`).join('');
+$('#pf-docs').innerHTML=chk(DOCS);$('#pf-terms').innerHTML=chk(TERMS);
+$('#pf-type').innerHTML=TYPES.map(([g,l])=>`<optgroup label="${g}">${l.map(t=>`<option>${t}</option>`).join('')}</optgroup>`).join('');
+$('#pf-layout').innerHTML='<option value="">Sans objet (terrain, local…)</option>'+LAYOUTS.map(t=>`<option>${t}</option>`).join('');
+$('#pf-cond').innerHTML='<option value="">Non précisé</option>'+CONDS.map(t=>`<option>${t}</option>`).join('');
+const layRooms={Studio:1,F1:1,F2:2,F3:3,F4:4,F5:5,'F6+':6};
+$('#pf-layout').onchange=e=>{if(layRooms[e.target.value])$('#pf-rooms').value=layRooms[e.target.value];};
+$('#pf-deal').onchange=()=>{$('#pf-price-l').textContent='Prix ('+UNIT[$('#pf-deal').value]+')';};
+$('#pf-type').onchange=()=>{const ok=LAYTYPES.includes($('#pf-type').value);$('#pf-layout').disabled=!ok;if(!ok)$('#pf-layout').value='';};
 $('#importEx').onclick=async()=>{
-  const rows=PROPS.map((p,i)=>({title:p.title,type:p.type,loc:p.loc,price:p.price,m2:p.m2,rooms:p.rooms,floor:p.floor,am:p.am,description:p.text||'',photos:[],badge:'',published:false,sort:i}));
+  const rows=PROPS.map((p,i)=>{const r={title:p.title,type:p.type==='Local'?'Local commercial':p.type,loc:p.loc,price:p.price,m2:p.m2,rooms:p.rooms,floor:p.floor,am:p.am,description:p.text||'',photos:[],badge:'',published:false,sort:i};if(biensReady)Object.assign(r,{deal:p.deal||'Vente',layout:p.layout||'',cond:p.cond||'',docs:p.docs||[],terms:p.terms||[]});return r;});
   const {error}=await sb.from('properties').insert(rows);
   if(error){toast("L'import a échoué.",true);return;}
-  await loadAll();toast('8 exemples importés en brouillon : modifiez-les puis publiez-les');
+  await loadAll();toast(rows.length+' exemples importés en brouillon : modifiez-les puis publiez-les');
 };
 
 let curProp=null,curPhotos=[];
 function openPropDlg(p){
   curProp=p;curPhotos=p?[...(p.photos||[])]:[];
   $('#dpTitle').textContent=p?'Modifier le bien':'Nouveau bien';
-  const v=p||{title:'',type:'Appartement',loc:'',price:'',m2:'',rooms:'',floor:'',am:[],description:'',badge:'',sort:0,published:true};
-  $('#pf-title').value=v.title;$('#pf-type').value=v.type;$('#pf-loc').value=v.loc;$('#pf-price').value=v.price;$('#pf-m2').value=v.m2;
+  const v=Object.assign({deal:'Vente',layout:'',cond:'',docs:[],terms:[]},p||{title:'',type:'Appartement',loc:'',price:'',m2:'',rooms:'',floor:'',am:[],description:'',badge:'',sort:0,published:true});
+  if(v.type==='Local')v.type='Local commercial';
+  $('#pf-title').value=v.title;$('#pf-deal').value=v.deal||'Vente';$('#pf-type').value=v.type;$('#pf-layout').value=v.layout||'';$('#pf-cond').value=v.cond||'';$('#pf-type').onchange();$('#pf-deal').onchange();
+  $$('#pf-docs input').forEach(i=>i.checked=(v.docs||[]).includes(i.value));$$('#pf-terms input').forEach(i=>i.checked=(v.terms||[]).includes(i.value));
+  $('#pf-title').value=v.title;$('#pf-loc').value=v.loc;$('#pf-price').value=v.price;$('#pf-m2').value=v.m2;
   $('#pf-rooms').value=v.rooms;$('#pf-floor').value=v.floor;$('#pf-desc').value=v.description;$('#pf-badge').value=v.badge;$('#pf-sort').value=v.sort||0;$('#pf-pub').checked=!!v.published;
   $$('#pf-am input').forEach(i=>i.checked=(v.am||[]).includes(i.value));
-  $('#pf-err').textContent='';$('#pf-up-msg').textContent='';$('#pf-del').hidden=!p;
+  $('#pf-err').textContent=biensReady?'':'Nouveaux champs désactivés : lancez supabase-upgrade-biens.sql dans Supabase, puis cliquez sur Actualiser.';$('#pf-up-msg').textContent='';$('#pf-del').hidden=!p;
   renderPhotos();$('#dProp').showModal();
 }
 function renderPhotos(){
@@ -701,6 +731,8 @@ $('#fProp').addEventListener('submit',async e=>{
   const row={title,type:$('#pf-type').value,loc:$('#pf-loc').value.trim(),price:Math.max(0,parseInt($('#pf-price').value)||0),m2:Math.max(0,parseInt($('#pf-m2').value)||0),
     rooms:Math.max(0,parseInt($('#pf-rooms').value)||0),floor:$('#pf-floor').value.trim(),am:$$('#pf-am input:checked').map(i=>i.value),
     description:$('#pf-desc').value.trim(),photos:curPhotos,badge:$('#pf-badge').value.trim(),published:$('#pf-pub').checked,sort:parseInt($('#pf-sort').value)||0};
+  if(biensReady)Object.assign(row,{deal:$('#pf-deal').value,layout:$('#pf-layout').value,cond:$('#pf-cond').value,docs:$$('#pf-docs input:checked').map(i=>i.value),terms:$$('#pf-terms input:checked').map(i=>i.value)});
+  else if(row.type==='Local commercial')row.type='Local';
   const b=$('#pf-save');b.disabled=true;
   const res=curProp?await sb.from('properties').update(row).eq('id',curProp.id):await sb.from('properties').insert(row);
   b.disabled=false;

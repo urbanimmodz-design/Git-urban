@@ -58,6 +58,22 @@ Le tableau de bord affiche les tâches du jour, les contacts à relancer et les 
 
 **Si vous aviez déjà lancé `supabase-setup.sql` avant cette mise à jour** : ouvrez SQL Editor, collez le contenu de `supabase-upgrade-crm.sql`, cliquez sur **Run** (une seule fois, sans danger si vous le relancez), puis cliquez sur **Actualiser** dans l'espace admin.
 
+## Types de biens et critères de recherche
+
+Chaque bien se décrit maintenant avec :
+
+- **Transaction** : vente, location, location vacances (le prix s'affiche « DA », « DA/mois » ou « DA/nuit »).
+- **Type** : appartement, duplex, villa, niveau de villa, immeuble, local commercial, bureau, dépôt/hangar, terrain, ferme.
+- **Typologie** : Studio, F1 à F5, F6+ (le nombre de pièces se remplit tout seul).
+- **État** : neuf, bon état, à rénover, en construction, semi-fini.
+- **Documents** : acte notarié, livret foncier, acte administratif, permis de construire, certificat de conformité, décision d'attribution. Ne cochez que ce que le propriétaire possède réellement.
+- **Conditions** : prix négociable, facilités de paiement, crédit bancaire possible.
+- **24 équipements** : ascenseur, balcon, terrasse, jardin, garage, cave, cuisine équipée, climatisation, chauffage, gaz de ville, meublé, gardien, clinique, mer, etc.
+
+Sur le site, les visiteurs filtrent par tous ces critères, trient par prix ou surface, et un bouton « Envoyer ma recherche » vous transmet leur demande sur WhatsApp quand rien ne correspond.
+
+**Si vous aviez déjà lancé `supabase-setup.sql` avant cette mise à jour** : lancez une seule fois `supabase-upgrade-biens.sql` dans SQL Editor (vos biens sont conservés, ils passent en « Vente »), puis cliquez sur **Actualiser** dans l'espace admin.
+
 ## Bon à savoir
 - **Photos** : elles sont réduites automatiquement (1600 px) pour garder le site rapide. L'offre gratuite offre 1 Go de stockage, ce qui représente plusieurs milliers de photos.
 - **Mot de passe oublié** : le bouton sur la page de connexion envoie un lien par e-mail. Il faut que l'adresse du site soit autorisée dans Supabase : **Authentication**, **URL Configuration**, **Site URL** = `https://urban-immo.netlify.app`.

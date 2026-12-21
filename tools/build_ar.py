@@ -9,17 +9,21 @@ miss = []
 
 # ---------- 1) Textes HTML (texte entre balises) ----------
 H = {
+'Transaction':'نوع المعاملة','Commune / quartier':'البلدية / الحي','Budget minimum':'الميزانية الدنيا','Budget maximum':'الميزانية القصوى',
+'Typologie (plusieurs choix possibles)':'نمط الشقة (يمكن اختيار عدة أنماط)','Plus de critères':'معايير إضافية','Surface minimale':'المساحة الدنيا',
+'État du bien':'حالة العقار','Trier par':'الترتيب حسب','Documents du bien':'وثائق العقار','Conditions de vente':'شروط البيع',
+'Vous ne trouvez pas votre bien ?':'لم تجدوا عقاركم؟','Envoyez votre recherche en un clic : je cherche pour vous et je vous réponds sur WhatsApp.':'أرسلوا طلب بحثكم بضغطة واحدة: أبحث لكم وأردّ عليكم عبر واتساب.','Envoyer ma recherche':'إرسال طلب بحثي',
 'Menu':'القائمة','Les biens':'العقارات','Avantages':'المزايا','Mon accompagnement':'مرافقتي لكم',
 'Réserver une visite':'احجز زيارة','Contact':'اتصل بنا','Conseiller immobilier · Alger':'مستشار عقاري · الجزائر العاصمة',
 'Votre foyer,':'منزلكم،','votre avenir.':'مستقبلكم.',
 'Parcourez les biens, comparez les quartiers et choisissez en confiance. Quand un bien vous plaît, réservez votre visite en deux minutes.':'تصفّحوا العقارات، قارنوا بين الأحياء واختاروا بثقة. وعندما يعجبكم عقار، احجزوا زيارتكم في دقيقتين.',
-'Voir les biens':'شاهد العقارات','Type de bien':'نوع العقار','Tous types':'كل الأنواع','Budget maximum':'الميزانية القصوى',
-'Tous budgets':'كل الميزانيات','20 M DA':'20 مليون دج','30 M DA':'30 مليون دج','50 M DA':'50 مليون دج','+ de 50 M DA':'أكثر من 50 مليون دج',
-'Autour du bien':'محيط العقار','Peu importe':'لا يهم','Rechercher':'بحث','Défiler':'مرّر للأسفل','Catalogue':'الكتالوج',
+'Voir les biens':'شاهد العقارات','Type de bien':'نوع العقار',
+
+'Autour du bien':'محيط العقار','Rechercher':'بحث','Défiler':'مرّر للأسفل','Catalogue':'الكتالوج',
 'Choisissez le bien qui vous ressemble':'اختاروا العقار الذي يشبهكم',
-'Filtrez par type, budget, nombre de pièces et par ce qui compte autour : transports, mosquée, calme, sécurité.':'صفّوا حسب النوع والميزانية وعدد الغرف وما يهمّكم في المحيط: النقل، المسجد، الهدوء، الأمان.',
-'Tous les types':'كل الأنواع','Tous les budgets':'كل الميزانيات','20 millions DA':'20 مليون دج','30 millions DA':'30 مليون دج','50 millions DA':'50 مليون دج','Plus de 50 millions DA':'أكثر من 50 مليون دج',
-'Pièces (minimum)':'عدد الغرف (الحد الأدنى)','Toutes':'الكل','2 et plus':'2 فأكثر','3 et plus':'3 فأكثر','4 et plus':'4 فأكثر','5 et plus':'5 فأكثر',
+'Filtrez par transaction, type (F2, F3, duplex, villa…), budget, surface, état, documents et par ce qui compte autour : transports, mosquée, calme, sécurité.':'صفّوا حسب المعاملة والنوع (F2، F3، دوبلكس، فيلا…) والميزانية والمساحة والحالة والوثائق وما يهمّكم في المحيط: النقل، المسجد، الهدوء، الأمان.',
+
+
 'Effacer les filtres':'مسح التصفية','Les avantages de mes biens':'مزايا عقاراتي','Vivre bien, tout de suite':'عيشوا براحة من اليوم الأول',
 'Chaque bien est choisi pour son quotidien : tout est à proximité, le quartier est calme et vous vous sentez en sécurité.':'كل عقار مختار من أجل الحياة اليومية: كل شيء قريب، والحي هادئ، وتشعرون بالأمان.',
 'Pourquoi me confier votre projet':'لماذا تثقون بي في مشروعكم',
@@ -68,11 +72,6 @@ ATTR = {'Budget, nombre de pièces, quartier souhaité…':'الميزانية،
 split = src.index('<script src="biens.js">')
 html, js = src[:split], src[split:]
 
-# valeurs des options (types) conservées en français pour le filtrage
-for ty,ar in {'Appartement':'شقة','Villa':'فيلا','Terrain':'أرض','Local':'محل'}.items():
-    if f'<option>{ty}</option>' not in html: miss.append('option '+ty)
-    html = html.replace(f'<option>{ty}</option>', f'<option value="{ty}">{ar}</option>')
-
 def rep_text(s, fr, ar):
     pat = re.compile(r'(>\s*)'+re.escape(fr)+r'(\s*<)')
     n = len(pat.findall(s))
@@ -85,6 +84,7 @@ for fr, ar in ATTR.items():
 
 # ---------- 2) Script ----------
 J = [
+("ascenseur:['Ascenseur',","ascenseur:['مصعد',"),("balcon:['Balcon',","balcon:['شرفة',"),("terrasse:['Terrasse',","terrasse:['تراس',"),("jardin:['Jardin',","jardin:['حديقة',"),("garage:['Garage',","garage:['مرآب',"),("cave:['Cave / dépôt',","cave:['قبو / مخزن',"),("cuisine:['Cuisine équipée',","cuisine:['مطبخ مجهّز',"),("clim:['Climatisation',","clim:['مكيّف هواء',"),("chauffage:['Chauffage central',","chauffage:['تدفئة مركزية',"),("gaz:['Gaz de ville',","gaz:['غاز المدينة',"),("meuble:['Meublé',","meuble:['مؤثَّث',"),("gardien:['Gardien / interphone',","gardien:['حارس / مدخل مراقَب',"),("hopital:['Clinique / hôpital',","hopital:['عيادة / مستشفى',"),("mer:['Proche de la mer',","mer:['قريب من البحر',"),
 ("tram:['Tramway',","tram:['الترامواي',"),("metro:['Métro',","metro:['المترو',"),("mosquee:['Mosquée',","mosquee:['المسجد',"),
 ("vue:['Vue dégagée',","vue:['إطلالة مفتوحة',"),("calme:['Quartier calme',","calme:['حي هادئ',"),("cloture:['Clôturé',","cloture:['مسيَّج',"),
 ("secure:['Sécurisé',","secure:['آمن ومؤمَّن',"),("commerces:['Commerces',","commerces:['محلات تجارية',"),("ecoles:['Écoles',","ecoles:['مدارس',"),("parking:['Parking',","parking:['موقف سيارات',"),
@@ -100,7 +100,6 @@ J = [
 ('Place de parking ou garage pour votre véhicule.','موقف أو مرآب لسيارتكم.'),
 ("`<span>${p.m2} m²</span>`","`<span>${p.m2} م²</span>`"),("`<span>${p.rooms} pièces</span>`","`<span>${p.rooms} غرف</span>`"),
 ("esc(p.floor)","esc(trFloor(p.floor))"),
-("esc(p.badge||p.type)","esc(TAR[p.badge||p.type]||p.badge||p.type)"),
 ("'<span class=\"tag ex\">Exemple</span>'","'<span class=\"tag ex\">مثال</span>'"),
 ('>Découvrir<','>اكتشف<'),
 ('>Visiter</button>','>زيارة</button>'),
@@ -113,7 +112,7 @@ J = [
 ('Écrivez-moi sur WhatsApp pour connaître les biens disponibles dès maintenant.','راسلوني على واتساب لمعرفة العقارات المتاحة الآن.'),
 ('aria-label="Photo précédente">‹<','aria-label="الصورة السابقة">›<'),('aria-label="Photo suivante">›<','aria-label="الصورة التالية">‹<'),
 ('aria-label="Photo ${i+1}"','aria-label="صورة ${i+1}"'),
-("<small>DA</small>","<small>دج</small>"),("${fmt(p.price)} DA</div>","${fmt(p.price)} دج</div>"),
+
 (">Réserver une visite</button>",">احجز زيارة</button>"),(">Partager</button>",">مشاركة</button>"),
 ("'Bonjour Urban Immo, je suis intéressé(e) par : '","'السلام عليكم Urban Immo، أنا مهتم بـ : '"),("+' DA)\\nSource : site web'","+' دج)\\nالمصدر : الموقع الإلكتروني'"),
 ("`Bonjour Urban Immo, je souhaite ${String(f.get('o')).toLowerCase()} un bien.\\nNom : ${f.get('n')}\\nTéléphone : ${f.get('t')}\\nBien : ${f.get('b')}\\nSource : site web (espace propriétaires)`",
@@ -144,7 +143,7 @@ for a,b in J:
 # données arabes pour les 8 biens d'exemple + helpers
 helpers = '''<script>
 /* Version arabe : traductions des biens d'exemple et des libellés */
-var TAR={Appartement:'شقة',Villa:'فيلا',Terrain:'أرض',Local:'محل',Nouveau:'جديد','Prix réduit':'سعر مخفّض',Vendu:'مباع',Loué:'مؤجَّر'};
+var TAR={Nouveau:'جديد','Prix réduit':'سعر مخفّض',Vendu:'مباع',Loué:'مؤجَّر','Tous':'الكل','Vente':'بيع','Location':'كراء','Location vacances':'كراء موسمي','Acheter ou louer':'شراء أو كراء','Acheter':'شراء','Louer':'كراء','Vacances':'عطلات','Appartement':'شقة','Duplex':'دوبلكس','Villa':'فيلا','Niveau de villa':'طابق من فيلا','Immeuble':'عمارة','Local commercial':'محل تجاري','Local':'محل تجاري','Bureau':'مكتب','Dépôt / Hangar':'مستودع / هنغار','Terrain':'أرض','Ferme':'مزرعة','Habitat':'السكن','Commerce et professionnel':'تجاري ومهني','Terrains':'أراضٍ','Studio':'ستوديو','Neuf':'جديد','Bon état':'حالة جيدة','À rénover':'يحتاج ترميماً','En construction':'قيد الإنجاز','Semi-fini':'شبه منتهي','Acte notarié':'عقد موثَّق','Livret foncier':'دفتر عقاري','Acte administratif':'عقد إداري','Permis de construire':'رخصة البناء','Certificat de conformité':'شهادة المطابقة','Décision d’attribution':'مقرر استفادة','Prix négociable':'السعر قابل للتفاوض','Facilités de paiement':'تسهيلات في الدفع','Crédit bancaire possible':'قرض بنكي ممكن','Dans le bien':'داخل العقار','Résidence':'الإقامة','Autour du bien':'محيط العقار','M DA':'مليون دج','DA':'دج','/mois':'/شهر','/nuit':'/ليلة','m²':'م²','Choisissez Vente ou Location':'اختاروا بيعاً أو كراءً','Tous les types':'كل الأنواع','Tous types':'كل الأنواع','Toutes les communes':'كل البلديات','Tous budgets':'كل الميزانيات','Aucun minimum':'بدون حد أدنى','Aucun maximum':'بدون حد أقصى','Toutes surfaces':'كل المساحات','Tous les états':'كل الحالات','Recommandés':'الموصى بها','Prix croissant':'السعر تصاعدياً','Prix décroissant':'السعر تنازلياً','Surface décroissante':'المساحة تنازلياً','Peu importe':'لا يهم','Transaction':'المعاملة','Type':'النوع','Surface':'المساحة','Étage':'الطابق','État':'الحالة','Documents':'الوثائق','Conditions':'الشروط','Bonjour Urban Immo, voici ce que je cherche :':'السلام عليكم Urban Immo، هذا ما أبحث عنه :','Commune':'البلدية','Budget minimum':'الميزانية الدنيا','Budget maximum':'الميزانية القصوى','Surface minimale':'المساحة الدنيا','État du bien':'حالة العقار','Documents du bien':'وثائق العقار','Conditions de vente':'شروط البيع','Commodités':'المزايا','Source : site web (ma recherche)':'المصدر : الموقع الإلكتروني (طلب بحث)'};
 function trFloor(f){f=String(f||'');var m;
  if(/^rez/i.test(f))return 'الطابق الأرضي';
  if(m=f.match(/^(\\d+)\\s*(?:e|er|ème)\\s*étage/i))return 'الطابق '+m[1];
@@ -160,6 +159,8 @@ var AR_EX={
 5:{title:'دوبلكس F5 للعائلة',loc:'الدار البيضاء',text:'دوبلكس واسع بأربع غرف، إقامة مؤمَّنة، المسجد والمدرسة على بعد دقائق.'},
 6:{title:'شقة F3 قرب المترو',loc:'حسين داي',text:'المترو والمحلات مشياً، عمارة مصونة جيداً، مثالية للعمل في الوسط.'},
 7:{title:'أرض قابلة للبناء',loc:'الرويبة',text:'أرض مستوية ومهيّأة، وصول سهل. للبناء حسب مخططاتكم.'},
+9:{title:'طابق من فيلا بمدخل مستقل',loc:'المرسى',text:'طابق من فيلا بمدخل مستقل وتراس، في حي سكني هادئ.'},
+10:{title:'ستوديو مؤثَّث للطالب أو الشاب العامل',loc:'باب الزوار',text:'ستوديو مؤثَّث ومجهّز بمصعد، والترامواي على بعد خطوات. متاح بسرعة.'},
 8:{title:'محل تجاري في شارع نشيط',loc:'برج الكيفان',text:'واجهة على شارع كثير المارة، قرب الترامواي، وعلى بعد خطوات من السوق.'}};
 PROPS.forEach(function(p){if(p.example&&AR_EX[p.id])Object.assign(p,AR_EX[p.id]);});
 </script>

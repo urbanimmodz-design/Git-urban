@@ -315,7 +315,7 @@ footer p{font-size:14.5px;opacity:.9}
   .hcall{display:inline-flex}
   .scroll-cue{display:block}
   .hero-in{padding-block:60px 50px}
-  .qs-box{grid-template-columns:repeat(3,1fr) auto}
+  .qs-box{grid-template-columns:repeat(4,1fr) auto}
   .qs-box .btn{grid-column:auto}
   .visit{grid-template-columns:1fr 1.1fr;gap:48px}
   .cgrid{grid-template-columns:1.25fr .75fr;gap:30px}
@@ -358,6 +358,22 @@ footer p{font-size:14.5px;opacity:.9}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq p{color:var(--muted);padding:0 0 20px}
 .lang{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid var(--gold);border-radius:999px;color:inherit;font:700 14px/1 var(--sans);text-decoration:none;margin-inline-end:8px;white-space:nowrap}.lang:hover{background:rgba(186,152,92,.18)}@media(max-width:480px){.lang{padding:0 10px;min-height:36px;font-size:13px;margin-inline-end:2px}.hdr-in{gap:8px}}
+
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.more{border-top:1px solid var(--line);padding-top:14px}
+.more>summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::after{content:"+";margin-inline-start:auto;font-size:22px;color:var(--gold-text)}
+.more[open]>summary::after{content:"\2212"}
+.more .blk{display:grid;gap:14px;margin-top:12px}
+.gl{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:12px 0 8px}
+.badge-n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0;font-size:14.5px}
+.kv dt{color:var(--muted);font-weight:600}.kv dd{margin:0;font-weight:500}
+.terms{font-size:13px;color:var(--gold-text);font-weight:600;margin-top:8px}
+.card .tag:not(.ex){max-width:68%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.req{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:28px;padding:22px;border-radius:24px;background:var(--surface);border:1px solid var(--line)}
+.req p{margin:4px 0 0;color:var(--muted);max-width:40rem}
 </style>
 </head>
 <body>
@@ -418,9 +434,10 @@ footer p{font-size:14.5px;opacity:.9}
   <div class="qs fadeup" style="--d:.7">
     <div class="wrap">
       <form class="qs-box" id="qs" aria-label="Recherche rapide">
-        <label for="q-type">Type de bien<select id="q-type"><option value="">Tous types</option><option>Appartement</option><option>Villa</option><option>Terrain</option><option>Local</option></select></label>
-        <label for="q-budget">Budget maximum<select id="q-budget"><option value="">Tous budgets</option><option value="20000000">20 M DA</option><option value="30000000">30 M DA</option><option value="50000000">50 M DA</option><option value="100000000">+ de 50 M DA</option></select></label>
-        <label for="q-am">Autour du bien<select id="q-am"><option value="">Peu importe</option></select></label>
+        <label for="q-deal">Transaction<select id="q-deal"></select></label>
+        <label for="q-type">Type de bien<select id="q-type"></select></label>
+        <label for="q-budget">Budget maximum<select id="q-budget"></select></label>
+        <label for="q-am">Autour du bien<select id="q-am"></select></label>
         <button class="btn btn-gold" type="submit">Rechercher</button>
       </form>
     </div>
@@ -435,24 +452,40 @@ footer p{font-size:14.5px;opacity:.9}
     <div class="sec-head" data-r>
       <p class="eyebrow">Catalogue</p>
       <h2>Choisissez le bien qui vous ressemble</h2>
-      <p>Filtrez par type, budget, nombre de pièces et par ce qui compte autour : transports, mosquée, calme, sécurité.</p>
+      <p>Filtrez par transaction, type (F2, F3, duplex, villa…), budget, surface, état, documents et par ce qui compte autour : transports, mosquée, calme, sécurité.</p>
     </div>
     <div class="filters" data-r>
-      <div class="frow">
-        <label class="fl" for="f-type">Type de bien
-          <select id="f-type"><option value="">Tous les types</option><option>Appartement</option><option>Villa</option><option>Terrain</option><option>Local</option></select></label>
-        <label class="fl" for="f-budget">Budget maximum
-          <select id="f-budget"><option value="">Tous les budgets</option><option value="20000000">20 millions DA</option><option value="30000000">30 millions DA</option><option value="50000000">50 millions DA</option><option value="100000000">Plus de 50 millions DA</option></select></label>
-        <label class="fl" for="f-rooms">Pièces (minimum)
-          <select id="f-rooms"><option value="0">Toutes</option><option value="2">2 et plus</option><option value="3">3 et plus</option><option value="4">4 et plus</option><option value="5">5 et plus</option></select></label>
-      </div>
       <div>
-        <div class="fl" id="am-label" style="margin-bottom:8px">Autour du bien</div>
-        <div class="chips" id="am-chips" role="group" aria-labelledby="am-label"></div>
+        <div class="fl" id="deal-label" style="margin-bottom:8px">Transaction</div>
+        <div class="seg" id="f-deal" role="group" aria-labelledby="deal-label"></div>
       </div>
+      <div class="frow">
+        <label class="fl" for="f-type">Type de bien<select id="f-type"></select></label>
+        <label class="fl" for="f-loc">Commune / quartier<select id="f-loc"></select></label>
+        <label class="fl" for="f-min">Budget minimum<select id="f-min"></select></label>
+        <label class="fl" for="f-max">Budget maximum<select id="f-max"></select></label>
+      </div>
+      <div id="lay-box">
+        <div class="fl" id="lay-label" style="margin-bottom:8px">Typologie (plusieurs choix possibles)</div>
+        <div class="chips" id="lay-chips" role="group" aria-labelledby="lay-label"></div>
+      </div>
+      <details class="more" id="more">
+        <summary>Plus de critères <span class="badge-n" id="more-n" hidden></span></summary>
+        <div class="blk">
+          <div class="frow">
+            <label class="fl" for="f-m2">Surface minimale<select id="f-m2"></select></label>
+            <label class="fl" for="f-cond">État du bien<select id="f-cond"></select></label>
+            <label class="fl" for="f-sort">Trier par<select id="f-sort"></select></label>
+          </div>
+          <div><div class="fl" id="docs-label" style="margin-bottom:8px">Documents du bien</div><div class="chips" id="docs-chips" role="group" aria-labelledby="docs-label"></div></div>
+          <div><div class="fl" id="terms-label" style="margin-bottom:8px">Conditions de vente</div><div class="chips" id="terms-chips" role="group" aria-labelledby="terms-label"></div></div>
+          <div id="am-groups"></div>
+        </div>
+      </details>
     </div>
     <div class="count"><span id="count" aria-live="polite"></span><button class="reset" id="reset" type="button" hidden>Effacer les filtres</button></div>
     <div class="grid" id="grid"></div>
+    <div class="req" id="req"><div><b>Vous ne trouvez pas votre bien ?</b><p>Envoyez votre recherche en un clic : je cherche pour vous et je vous réponds sur WhatsApp.</p></div><a class="btn btn-gold" id="reqBtn" target="_blank" rel="noopener" href="#">Envoyer ma recherche</a></div>
   </div>
 </section>
 
@@ -654,8 +687,22 @@ const AM = {
   commerces:['Commerces','<path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>','Marché, boulangerie et pharmacie à pied.'],
   ecoles:['Écoles','<path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11.5V16c3 2.5 9 2.5 12 0v-4.5"/>','Crèche, école et lycée à proximité.'],
   parking:['Parking','<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9.5 17V7.5h3.2a2.6 2.6 0 0 1 0 5.2H9.5"/>','Place de parking ou garage pour votre véhicule.']
-};
-const EXTRA = {
+,
+  ascenseur:['Ascenseur','<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 10l3-3 3 3M9 14l3 3 3-3"/>',''],
+  balcon:['Balcon','<path d="M8 11V6a4 4 0 0 1 8 0v5M4 11h16M6 11v9M10 11v9M14 11v9M18 11v9M4 20h16"/>',''],
+  terrasse:['Terrasse','<path d="M4 12a8 8 0 0 1 16 0z"/><path d="M12 12v8M9 20h6"/>',''],
+  jardin:['Jardin','<path d="M12 21v-9M6 21h12"/><path d="M12 12a5 5 0 0 1-5-5 5 5 0 0 1 5 5zM12 12a5 5 0 0 0 5-5 5 5 0 0 0-5 5z"/>',''],
+  garage:['Garage','<path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-7h10v7M7 16h10"/>',''],
+  cave:['Cave / dépôt','<path d="M3 7l9-4 9 4v13H3z"/><path d="M3 11h18M10 15h4"/>',''],
+  cuisine:['Cuisine équipée','<path d="M6 3v7a3 3 0 0 0 3 3v8M9 3v7M12 3v7a3 3 0 0 1-3 3M17 3c-2 2-2 6 0 8v10"/>',''],
+  clim:['Climatisation','<rect x="3" y="4" width="18" height="7" rx="2"/><path d="M7 15v3M12 15v5M17 15v3"/>',''],
+  chauffage:['Chauffage central','<rect x="4" y="5" width="16" height="12" rx="2"/><path d="M8 5v12M12 5v12M16 5v12M8 20v-3M16 20v-3"/>',''],
+  gaz:['Gaz de ville','<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',''],
+  meuble:['Meublé','<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2"/>',''],
+  gardien:['Gardien / interphone','<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',''],
+  hopital:['Clinique / hôpital','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',''],
+  mer:['Proche de la mer','<path d="M3 9c2 0 2-2 4.500-2S10 9 12 9s2-2 4.500-2S19 9 21 9M3 14c2 0 2-2 4.500-2S10 14 12 14s2-2 4.500-2S19 14 21 14M3 19c2 0 2-2 4.500-2S10 19 12 19s2-2 4.500-2S19 19 21 19"/>','']
+};const EXTRA = {
   home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
   cal:'<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
@@ -664,7 +711,6 @@ const EXTRA = {
 };
 const GLYPH = {"facebook": "<path d=\"M14 8V6.5c0-.7.2-1.2 1.3-1.2H17V2.2C16.7 2.1 15.8 2 14.8 2 12.5 2 11 3.4 11 5.9V8H8v3.5h3V22h3.5V11.5h2.8L17.8 8H14z\"/>", "instagram": "<path fill-rule=\"evenodd\" d=\"M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 5.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z\"/>", "tiktok": "<path d=\"M16.6 2h-3.2v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.1 6.1 0 1 0 5.2 6V8.6a7.3 7.3 0 0 0 4.3 1.4V6.8a4.3 4.3 0 0 1-4.3-4.8z\"/>", "whatsapp": "<path fill-rule=\"evenodd\" d=\"M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 1.8a8.2 8.2 0 1 1-4.3 15.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 0 1 12 3.8zM8.7 7.6c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.200.2-1.400-.1-.1-.3-.2-.6-.3l-1.800-.9c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.1-.5l.4-.4c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.8-1.900c-.2-.5-.4-.5-.6-.5h-.5z\"/>", "phone": "<path d=\"M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z\"/>", "mail": "<path d=\"M3 6.5C3 5.7 3.7 5 4.5 5h15c.8 0 1.5.7 1.5 1.5v11c0 .8-.7 1.5-1.5 1.5h-15C3.7 19 3 18.3 3 17.5v-11zm2 .9v.2l7 5 7-5v-.2l-.1-.1L12 11.3 5.1 7.3z\"/>", "pin": "<path d=\"M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z\"/>"};
 const ADV_ORDER = ['commerces','mosquee','tram','metro','vue','calme','cloture','secure'];
-const AM_ORDER = ['tram','metro','mosquee','vue','calme','cloture','secure','commerces','ecoles','parking'];
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -793,14 +839,14 @@ function buildMarquee(){
 function art(p){
   const c='#E8DDC9',g='#BA985C';
   let s='<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="262" cy="52" r="22" fill="'+g+'" opacity=".9"/><rect y="164" width="320" height="36" fill="#12301F" opacity=".55"/>';
-  if(p.type==='Villa'){
+  if(/Villa/.test(p.type)){
     s+='<path d="M70 164V104l60-42 60 42v60z" fill="'+c+'"/><path d="M58 108l72-52 72 52" fill="none" stroke="'+g+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="116" y="124" width="28" height="40" rx="4" fill="#1E4630"/><rect x="80" y="114" width="24" height="24" rx="3" fill="#1E4630"/><rect x="156" y="114" width="24" height="24" rx="3" fill="#1E4630"/><path d="M214 164v-40M214 134c-16 0-24-12-24-24 14 0 24 8 24 24zM214 128c0-12 8-22 22-22 0 12-8 22-22 22z" stroke="'+c+'" stroke-width="3" fill="'+c+'" opacity=".8"/>';
-  }else if(p.type==='Terrain'){
+  }else if(p.type==='Terrain'||p.type==='Ferme'){
     s+='<path d="M30 176l60-70h140l60 70z" fill="'+c+'" opacity=".92"/><path d="M90 106l-20 70M130 106v70M170 106v70M210 106l20 70M46 140h228M68 122h184" stroke="#1E4630" stroke-width="2.5" fill="none" opacity=".55"/><path d="M150 96V58M150 58l20 8-20 8" stroke="'+g+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
-  }else if(p.type==='Local'){
+  }else if(['Local','Local commercial','Bureau','Dépôt / Hangar'].includes(p.type)){
     s+='<rect x="64" y="80" width="192" height="84" fill="'+c+'"/><path d="M56 80h208l-14-30H70z" fill="'+g+'"/><path d="M70 80v10a14 14 0 0 0 28 0V80zM98 80v10a14 14 0 0 0 28 0V80zM126 80v10a14 14 0 0 0 28 0V80zM154 80v10a14 14 0 0 0 28 0V80zM182 80v10a14 14 0 0 0 28 0V80zM210 80v10a14 14 0 0 0 28 0V80z" fill="#8A6C36"/><rect x="84" y="108" width="100" height="56" rx="4" fill="#1E4630"/><rect x="198" y="108" width="40" height="56" rx="4" fill="#1E4630"/>';
   }else{
-    const h=(p.rooms>=4?120:100);
+    const h=(p.type==='Immeuble'?132:p.rooms>=4?120:100);
     s+='<rect x="96" y="'+(164-h)+'" width="128" height="'+h+'" fill="'+c+'"/><path d="M88 '+(164-h)+'h144" stroke="'+g+'" stroke-width="8" stroke-linecap="round"/>';
     for(let r=0;r<(h>110?4:3);r++)for(let k=0;k<3;k++)s+='<rect x="'+(112+k*36)+'" y="'+(164-h+14+r*26)+'" width="22" height="16" rx="3" fill="#1E4630"/>';
     s+='<rect x="146" y="142" width="28" height="22" rx="3" fill="#8A6C36"/>';
@@ -809,43 +855,103 @@ function art(p){
 }
 const cover=p=>(p.photos&&p.photos.length)?`<img src="${esc(p.photos[0])}" alt="${esc(p.title)}" loading="lazy">`:art(p);
 
-/* ---------- Filtres ---------- */
-const state={type:'',budget:'',rooms:0,am:new Set()};
-const chipBox=$('#am-chips');
-AM_ORDER.forEach(k=>{
-  const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=k;b.setAttribute('aria-pressed','false');
-  b.innerHTML=ico(k)+AM[k][0];
-  b.addEventListener('click',()=>{state.am.has(k)?state.am.delete(k):state.am.add(k);syncUI();update();});
-  chipBox.appendChild(b);
-  const o=document.createElement('option');o.value=k;o.textContent=AM[k][0];$('#q-am').appendChild(o);
-});
-function syncUI(){
-  $('#f-type').value=state.type;$('#f-budget').value=state.budget;$('#f-rooms').value=String(state.rooms);
-  $$('#am-chips .chip').forEach(c=>c.setAttribute('aria-pressed',state.am.has(c.dataset.k)));
+/* ---------- Catalogue des critères ---------- */
+const T=s=>(window.TAR&&TAR[s])||s;
+const DEALS=['Vente','Location','Location vacances'];
+const DEAL_UNIT={'Vente':'','Location':'/mois','Location vacances':'/nuit'};
+const TYPES=[['Habitat',['Appartement','Duplex','Villa','Niveau de villa','Immeuble']],['Commerce et professionnel',['Local commercial','Bureau','Dépôt / Hangar']],['Terrains',['Terrain','Ferme']]];
+const LAYTYPES=['Appartement','Duplex','Villa','Niveau de villa'];
+const LAYOUTS=['Studio','F1','F2','F3','F4','F5','F6+'];
+const CONDS=['Neuf','Bon état','À rénover','En construction','Semi-fini'];
+const DOCS=['Acte notarié','Livret foncier','Acte administratif','Permis de construire','Certificat de conformité','Décision d’attribution'];
+const TERMS=['Prix négociable','Facilités de paiement','Crédit bancaire possible'];
+const AMG=[['Dans le bien',['ascenseur','balcon','terrasse','jardin','garage','parking','cave','cuisine','clim','chauffage','gaz','meuble','vue']],['Résidence',['cloture','secure','gardien','calme']],['Autour du bien',['tram','metro','mosquee','commerces','ecoles','hopital','mer']]];
+const BUDGETS={'Vente':[5,8,10,12,15,20,25,30,40,50,70,100,150,200,300].map(m=>m*1e6),'Location':[20,30,40,50,70,100,150,200,300].map(k=>k*1e3),'Location vacances':[3,5,8,10,15,20,30].map(k=>k*1e3)};
+const bl=(v,d)=>d==='Vente'?(v/1e6)+' '+T('M DA'):fmt(v)+' '+T('DA');
+const M2S=[30,50,70,90,120,150,200,300,500];
+function norm(p){
+  p.deal=p.deal||'Vente';if(p.type==='Local')p.type='Local commercial';
+  p.layout=p.layout||(LAYTYPES.includes(p.type)&&p.rooms>0?(p.rooms>=6?'F6+':'F'+p.rooms):'');
+  p.cond=p.cond||'';p.docs=p.docs||[];p.terms=p.terms||[];p.commune=(p.loc||'').split(',')[0].trim();return p;
 }
-$('#f-type').onchange=e=>{state.type=e.target.value;update()};
-$('#f-budget').onchange=e=>{state.budget=e.target.value;update()};
-$('#f-rooms').onchange=e=>{state.rooms=+e.target.value;update()};
-$('#reset').onclick=()=>{state.type='';state.budget='';state.rooms=0;state.am.clear();syncUI();update();};
+const state={deal:'',type:'',loc:'',min:0,max:0,lay:new Set(),m2:0,cond:'',docs:new Set(),terms:new Set(),am:new Set(),sort:''};
+const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
+const typeOpts=all=>opt('',all)+TYPES.map(([g,l])=>`<optgroup label="${esc(T(g))}">${l.map(t=>opt(t,T(t))).join('')}</optgroup>`).join('');
+const budgetOpts=(deal,all,cur)=>deal?opt('',all)+BUDGETS[deal].map(v=>opt(v,bl(v,deal),+cur===v)).join(''):opt('',T('Choisissez Vente ou Location'));
+function mkChip(key,label,set,icon){
+  const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=key;b.setAttribute('aria-pressed','false');b.innerHTML=(icon||'')+esc(label);
+  b.addEventListener('click',()=>{set.has(key)?set.delete(key):set.add(key);syncUI();update();});return b;
+}
+/* construction unique */
+$('#f-deal').append(...['',...DEALS].map(d=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=d;b.setAttribute('aria-pressed','false');b.textContent=T(d||'Tous');
+  b.onclick=()=>{state.deal=d;state.min=0;state.max=0;syncUI();update();};return b;}));
+LAYOUTS.forEach(k=>$('#lay-chips').appendChild(mkChip(k,T(k),state.lay)));
+DOCS.forEach(k=>$('#docs-chips').appendChild(mkChip(k,T(k),state.docs)));
+TERMS.forEach(k=>$('#terms-chips').appendChild(mkChip(k,T(k),state.terms)));
+AMG.forEach(([g,ks])=>{const h=document.createElement('div');h.className='gl';h.textContent=T(g);const c=document.createElement('div');c.className='chips';c.setAttribute('role','group');c.setAttribute('aria-label',T(g));
+  ks.forEach(k=>c.appendChild(mkChip(k,AM[k][0],state.am,ico(k))));$('#am-groups').append(h,c);});
+$('#f-type').innerHTML=typeOpts(T('Tous les types'));
+$('#f-m2').innerHTML=opt('0',T('Toutes surfaces'))+M2S.map(v=>opt(v,v+' '+T('m²')+' +')).join('');
+$('#f-cond').innerHTML=opt('',T('Tous les états'))+CONDS.map(c=>opt(c,T(c))).join('');
+$('#f-sort').innerHTML=opt('',T('Recommandés'))+opt('pa',T('Prix croissant'))+opt('pd',T('Prix décroissant'))+opt('sm',T('Surface décroissante'));
+$('#q-deal').innerHTML=opt('',T('Acheter ou louer'))+opt('Vente',T('Acheter'),true)+opt('Location',T('Louer'))+opt('Location vacances',T('Vacances'));
+$('#q-type').innerHTML=typeOpts(T('Tous types'));
+$('#q-am').innerHTML=opt('',T('Peu importe'))+AMG.map(([g,ks])=>`<optgroup label="${esc(T(g))}">${ks.map(k=>opt(k,AM[k][0])).join('')}</optgroup>`).join('');
+const qBud=()=>{$('#q-budget').innerHTML=budgetOpts($('#q-deal').value,T('Tous budgets'));};
+$('#q-deal').onchange=qBud;qBud();
+function refreshLocs(){const l=[...new Set(PROPS.map(p=>p.commune).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  $('#f-loc').innerHTML=opt('',T('Toutes les communes'))+l.map(x=>opt(x,x)).join('');$('#f-loc').value=state.loc;}
+function syncUI(){
+  $$('#f-deal .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k===state.deal));
+  $('#f-type').value=state.type;$('#f-loc').value=state.loc;
+  $('#f-min').innerHTML=budgetOpts(state.deal,T('Aucun minimum'),state.min);$('#f-max').innerHTML=budgetOpts(state.deal,T('Aucun maximum'),state.max);
+  $('#f-min').disabled=$('#f-max').disabled=!state.deal;
+  $('#f-m2').value=String(state.m2);$('#f-cond').value=state.cond;$('#f-sort').value=state.sort;
+  $('#lay-box').hidden=!!state.type&&!LAYTYPES.includes(state.type);
+  $$('#lay-chips .chip').forEach(c=>c.setAttribute('aria-pressed',state.lay.has(c.dataset.k)));
+  $$('#docs-chips .chip').forEach(c=>c.setAttribute('aria-pressed',state.docs.has(c.dataset.k)));
+  $$('#terms-chips .chip').forEach(c=>c.setAttribute('aria-pressed',state.terms.has(c.dataset.k)));
+  $$('#am-groups .chip').forEach(c=>c.setAttribute('aria-pressed',state.am.has(c.dataset.k)));
+  const n=(state.m2?1:0)+(state.cond?1:0)+state.docs.size+state.terms.size+state.am.size;
+  $('#more-n').hidden=!n;$('#more-n').textContent=n;
+}
+const resetState=()=>{Object.assign(state,{deal:'',type:'',loc:'',min:0,max:0,m2:0,cond:'',sort:''});['lay','docs','terms','am'].forEach(k=>state[k].clear());};
+[['#f-type','type'],['#f-loc','loc'],['#f-cond','cond'],['#f-sort','sort']].forEach(([id,k])=>$(id).onchange=e=>{state[k]=e.target.value;syncUI();update();});
+$('#f-min').onchange=e=>{state.min=+e.target.value||0;update()};
+$('#f-max').onchange=e=>{state.max=+e.target.value||0;update()};
+$('#f-m2').onchange=e=>{state.m2=+e.target.value||0;syncUI();update()};
+$('#reset').onclick=()=>{resetState();syncUI();update();};
 $('#qs').addEventListener('submit',e=>{
-  e.preventDefault();
-  state.type=$('#q-type').value;state.budget=$('#q-budget').value;state.rooms=0;state.am.clear();
+  e.preventDefault();resetState();
+  state.deal=$('#q-deal').value;state.type=$('#q-type').value;state.max=+$('#q-budget').value||0;
   if($('#q-am').value)state.am.add($('#q-am').value);
   syncUI();update(true);
   $('#biens').scrollIntoView({behavior:reduced?'auto':'smooth'});
 });
+syncUI();
 
+const tagText=p=>p.badge?T(p.badge):[p.deal==='Vente'?'':T(p.deal),T(p.type)+(p.layout?' '+T(p.layout):'')].filter(Boolean).join(' · ');
+const unitTxt=p=>T('DA')+T(DEAL_UNIT[p.deal]);
+function specsOf(p){
+  const s=[`<span>${p.m2} m²</span>`];
+  if(p.layout)s.push(`<span>${esc(T(p.layout))}</span>`);else if(p.rooms>0)s.push(`<span>${p.rooms} pièces</span>`);
+  if(p.floor)s.push(`<span>${esc(p.floor)}</span>`);
+  if(p.cond)s.push(`<span>${esc(T(p.cond))}</span>`);
+  return s;
+}
+function kv(p){
+  const r=[['Transaction',T(p.deal)],['Type',T(p.type)+(p.layout?' '+T(p.layout):'')],['Surface',p.m2?p.m2+' '+T('m²'):''],['Étage',p.floor?(window.trFloor?trFloor(p.floor):p.floor):''],['État',p.cond?T(p.cond):''],['Documents',p.docs.map(d=>T(d)).join(', ')],['Conditions',p.terms.map(d=>T(d)).join(', ')]].filter(x=>x[1]);
+  return '<dl class="kv">'+r.map(([k,v])=>`<dt>${T(k)}</dt><dd>${esc(v)}</dd>`).join('')+'</dl>';
+}
 function card(p,i,enter){
-  const specs=[`<span>${p.m2} m²</span>`];
-  if(p.rooms>0)specs.push(`<span>${p.rooms} pièces</span>`);
-  specs.push(`<span>${esc(p.floor)}</span>`);
   return `<article class="card${enter?' enter':''}" data-id="${p.id}" style="--i:${i};view-transition-name:c${p.id}" tabindex="0" role="button" aria-label="Voir le détail : ${esc(p.title)}">
-    <div class="art">${cover(p)}<span class="tag">${esc(p.badge||p.type)}</span>${p.example?'<span class="tag ex">Exemple</span>':''}<div class="pr">${fmt(p.price)} <small>DA</small></div></div>
+    <div class="art">${cover(p)}<span class="tag">${esc(tagText(p))}</span>${p.example?'<span class="tag ex">Exemple</span>':''}<div class="pr">${fmt(p.price)} <small>${unitTxt(p)}</small></div></div>
     <div class="cbody">
       <h3>${esc(p.title)}</h3>
       <div class="loc">${ico('pin_')}${esc(p.loc)}</div>
-      <div class="specs">${specs.join('')}</div>
+      <div class="specs">${specsOf(p).join('')}</div>
       <ul class="am">${p.am.map(k=>`<li>${ico(k)}${AM[k][0]}</li>`).join('')}</ul>
+      ${p.terms.length?`<div class="terms">${p.terms.map(t=>esc(T(t))).join(' · ')}</div>`:''}
       <div class="acts">
         <button class="btn btn-ghost" type="button" data-open="${p.id}">Découvrir</button>
         <button class="btn btn-green" type="button" data-visit="${p.id}">Visiter</button>
@@ -853,19 +959,37 @@ function card(p,i,enter){
     </div></article>`;
 }
 function filtered(){
-  return PROPS.filter(p=>(!state.type||p.type===state.type)&&(!state.budget||p.price<=+state.budget)&&(p.rooms>=state.rooms)&&[...state.am].every(k=>p.am.includes(k)));
+  const L=PROPS.filter(p=>(!state.deal||p.deal===state.deal)&&(!state.type||p.type===state.type)&&(!state.loc||p.commune===state.loc)
+    &&(!state.min||p.price>=state.min)&&(!state.max||p.price<=state.max)&&(!state.lay.size||state.lay.has(p.layout))
+    &&(p.m2>=state.m2)&&(!state.cond||p.cond===state.cond)
+    &&[...state.docs].every(k=>p.docs.includes(k))&&[...state.terms].every(k=>p.terms.includes(k))&&[...state.am].every(k=>p.am.includes(k)));
+  if(state.sort==='pa')L.sort((a,b)=>a.price-b.price);else if(state.sort==='pd')L.sort((a,b)=>b.price-a.price);else if(state.sort==='sm')L.sort((a,b)=>b.m2-a.m2);
+  return L;
+}
+function reqMsg(){
+  const L=[T('Bonjour Urban Immo, voici ce que je cherche :')];
+  const add=(k,v)=>{if(v)L.push(T(k)+' : '+v);};
+  add('Transaction',state.deal&&T(state.deal));
+  add('Type',[state.type&&T(state.type),[...state.lay].map(x=>T(x)).join('/')].filter(Boolean).join(' '));
+  add('Commune',state.loc);
+  add('Budget minimum',state.min&&bl(state.min,state.deal));add('Budget maximum',state.max&&bl(state.max,state.deal));
+  add('Surface minimale',state.m2&&state.m2+' '+T('m²'));add('État du bien',state.cond&&T(state.cond));
+  add('Documents du bien',[...state.docs].map(x=>T(x)).join(', '));add('Conditions de vente',[...state.terms].map(x=>T(x)).join(', '));
+  add('Commodités',[...state.am].map(k=>AM[k][0]).join(', '));
+  L.push(T('Source : site web (ma recherche)'));return L.join('\n');
 }
 let first=true;
 function draw(enter){
   const list=filtered();
-  const any=state.type||state.budget||state.rooms||state.am.size;
+  const any=state.sort||state.deal||state.type||state.loc||state.min||state.max||state.lay.size||state.m2||state.cond||state.docs.size||state.terms.size||state.am.size;
   $('#count').textContent=!PROPS.length?'':list.length===0?'Aucun bien ne correspond':(list.length+' bien'+(list.length>1?'s':'')+(any?' correspondant'+(list.length>1?'s':''):' disponibles'));
   $('#reset').hidden=!any;
+  $('#reqBtn').href='https://wa.me/213552034671?text='+encodeURIComponent(reqMsg());
   $('#grid').innerHTML=!PROPS.length?'<div class="empty" style="grid-column:1/-1"><p><b>De nouveaux biens arrivent très bientôt.</b></p><p>Écrivez-moi sur WhatsApp pour connaître les biens disponibles dès maintenant.</p></div>':list.length?list.map((p,i)=>card(p,i,enter)).join(''):'<div class="empty" style="grid-column:1/-1"><p><b>Aucun bien ne correspond à ces critères.</b></p><p>Élargissez le budget ou retirez une commodité. Vous pouvez aussi me décrire ce que vous cherchez, je cherche pour vous.</p></div>';
 }
 function update(force){
   if(first){first=false;draw(true);return;}
-  if(document.startViewTransition&&!reduced&&!force){document.startViewTransition(()=>draw(false));}
+  if(document.startViewTransition&&!reduced&&!force){const vt=document.startViewTransition(()=>draw(false));[vt.ready,vt.finished,vt.updateCallbackDone].forEach(x=>x&&x.catch(()=>{}));}
   else draw(true);
 }
 
@@ -894,7 +1018,7 @@ const dlg=$('#dlg');
 function openDetail(id){
   const p=PROPS.find(x=>x.id==id);if(!p)return;
   const photos=(p.photos&&p.photos.length)?p.photos:null;
-  const specs=[`<span>${p.m2} m²</span>`];if(p.rooms>0)specs.push(`<span>${p.rooms} pièces</span>`);specs.push(`<span>${esc(p.floor)}</span>`);
+  const specs=specsOf(p);
   $('#dbody').innerHTML=`
    <div class="dg">
      <div class="main" id="dmain">${photos?`<img src="${esc(photos[0])}" alt="${esc(p.title)}">`:art(p)}</div>
@@ -902,11 +1026,12 @@ function openDetail(id){
      <div class="th">${photos.map((u,i)=>`<button type="button" data-th="${i}" aria-label="Photo ${i+1}" ${i===0?'aria-current="true"':''}><img src="${esc(u)}" alt=""></button>`).join('')}</div>`:''}
    </div>
    <div class="di">
-     <span class="eyebrow" style="color:var(--gold-text)">${esc(p.badge||p.type)}</span>
+     <span class="eyebrow" style="color:var(--gold-text)">${esc(tagText(p))}</span>
      <h3 id="d-title">${esc(p.title)}</h3>
-     <div class="price">${fmt(p.price)} DA</div>
+     <div class="price">${fmt(p.price)} ${unitTxt(p)}</div>
      <div class="loc">${ico('pin_')}${esc(p.loc)}</div>
      <div class="specs">${specs.join('')}</div>
+     ${kv(p)}
      <p style="color:var(--muted)">${esc(p.text||'')}</p>
      <ul class="am">${p.am.map(k=>`<li>${ico(k)}${AM[k][0]}</li>`).join('')}</ul>
      <div class="acts"><button class="btn btn-green" type="button" data-visit="${p.id}">Réserver une visite</button>
@@ -997,11 +1122,12 @@ async function loadRemote(){
     if(!r.ok)return;
     const rows=await r.json();
     if(!Array.isArray(rows))return;
-    PROPS=rows.map(p=>({id:p.id,type:p.type,title:p.title,loc:p.loc||'',price:+p.price||0,m2:p.m2||0,rooms:p.rooms||0,floor:p.floor||'',am:(p.am||[]).filter(k=>AM[k]),text:p.description||'',photos:p.photos||[],badge:p.badge||''}));
+    PROPS=rows.map(p=>norm({id:p.id,type:p.type,title:p.title,loc:p.loc||'',price:+p.price||0,m2:p.m2||0,rooms:p.rooms||0,floor:p.floor||'',am:(p.am||[]).filter(k=>AM[k]),text:p.description||'',photos:p.photos||[],badge:p.badge||'',deal:p.deal,layout:p.layout,cond:p.cond,docs:p.docs,terms:p.terms}));
     REMOTE=true;
   }catch(_){}
 }
-loadRemote().then(()=>{buildStats();buildMarquee();buildSel();update();});
+PROPS.forEach(norm);
+loadRemote().then(()=>{refreshLocs();buildStats();buildMarquee();buildSel();update();});
 </script>
 </body>
 </html>
