@@ -471,6 +471,7 @@ html[dir=rtl] .crow{border-radius:28px 999px 999px 28px;padding:14px 14px 14px 1
       </div>
       <div class="frow">
         <label class="fl" for="f-type">نوع العقار<select id="f-type"></select></label>
+        <label class="fl" for="f-wil" id="wil-box">الولاية<select id="f-wil"></select></label>
         <label class="fl" for="f-loc">البلدية / الحي<select id="f-loc"></select></label>
         <label class="fl" for="f-min">الميزانية الدنيا<select id="f-min"></select></label>
         <label class="fl" for="f-max">الميزانية القصوى<select id="f-max"></select></label>
@@ -687,7 +688,7 @@ html[dir=rtl] .crow{border-radius:28px 999px 999px 28px;padding:14px 14px 14px 1
 <script src="biens.js"></script>
 <script>
 /* Version arabe : traductions des biens d'exemple et des libellés */
-var TAR={Nouveau:'جديد','Prix réduit':'سعر مخفّض',Vendu:'مباع',Loué:'مؤجَّر','Tous':'الكل','Vente':'بيع','Location':'كراء','Location vacances':'كراء موسمي','Acheter ou louer':'شراء أو كراء','Acheter':'شراء','Louer':'كراء','Vacances':'عطلات','Appartement':'شقة','Duplex':'دوبلكس','Villa':'فيلا','Niveau de villa':'طابق من فيلا','Immeuble':'عمارة','Local commercial':'محل تجاري','Local':'محل تجاري','Bureau':'مكتب','Dépôt / Hangar':'مستودع / هنغار','Terrain':'أرض','Ferme':'مزرعة','Habitat':'السكن','Commerce et professionnel':'تجاري ومهني','Terrains':'أراضٍ','Studio':'ستوديو','Neuf':'جديد','Bon état':'حالة جيدة','À rénover':'يحتاج ترميماً','En construction':'قيد الإنجاز','Semi-fini':'شبه منتهي','Acte notarié':'عقد موثَّق','Livret foncier':'دفتر عقاري','Acte administratif':'عقد إداري','Permis de construire':'رخصة البناء','Certificat de conformité':'شهادة المطابقة','Décision d’attribution':'مقرر استفادة','Prix négociable':'السعر قابل للتفاوض','Facilités de paiement':'تسهيلات في الدفع','Crédit bancaire possible':'قرض بنكي ممكن','Dans le bien':'داخل العقار','Résidence':'الإقامة','Autour du bien':'محيط العقار','M DA':'مليون دج','DA':'دج','/mois':'/شهر','/nuit':'/ليلة','m²':'م²','Choisissez Vente ou Location':'اختاروا بيعاً أو كراءً','Tous les types':'كل الأنواع','Tous types':'كل الأنواع','Toutes les communes':'كل البلديات','Tous budgets':'كل الميزانيات','Aucun minimum':'بدون حد أدنى','Aucun maximum':'بدون حد أقصى','Toutes surfaces':'كل المساحات','Tous les états':'كل الحالات','Recommandés':'الموصى بها','Prix croissant':'السعر تصاعدياً','Prix décroissant':'السعر تنازلياً','Surface décroissante':'المساحة تنازلياً','Peu importe':'لا يهم','Transaction':'المعاملة','Type':'النوع','Surface':'المساحة','Étage':'الطابق','État':'الحالة','Documents':'الوثائق','Conditions':'الشروط','Bonjour Urban Immo, voici ce que je cherche :':'السلام عليكم Urban Immo، هذا ما أبحث عنه :','Commune':'البلدية','Budget minimum':'الميزانية الدنيا','Budget maximum':'الميزانية القصوى','Surface minimale':'المساحة الدنيا','État du bien':'حالة العقار','Documents du bien':'وثائق العقار','Conditions de vente':'شروط البيع','Commodités':'المزايا','Source : site web (ma recherche)':'المصدر : الموقع الإلكتروني (طلب بحث)'};
+var TAR={'Toutes les wilayas':'كل الولايات','Adrar':'أدرار','Chlef':'الشلف','Laghouat':'الأغواط','Oum El Bouaghi':'أم البواقي','Batna':'باتنة','Béjaïa':'بجاية','Biskra':'بسكرة','Béchar':'بشار','Blida':'البليدة','Bouira':'البويرة','Tamanrasset':'تمنراست','Tébessa':'تبسة','Tlemcen':'تلمسان','Tiaret':'تيارت','Tizi Ouzou':'تيزي وزو','Alger':'الجزائر','Djelfa':'الجلفة','Jijel':'جيجل','Sétif':'سطيف','Saïda':'سعيدة','Skikda':'سكيكدة','Sidi Bel Abbès':'سيدي بلعباس','Annaba':'عنابة','Guelma':'قالمة','Constantine':'قسنطينة','Médéa':'المدية','Mostaganem':'مستغانم','M\'Sila':'المسيلة','Mascara':'معسكر','Ouargla':'ورقلة','Oran':'وهران','El Bayadh':'البيض','Illizi':'إليزي','Bordj Bou Arréridj':'برج بوعريريج','Boumerdès':'بومرداس','El Tarf':'الطارف','Tindouf':'تندوف','Tissemsilt':'تيسمسيلت','El Oued':'الوادي','Khenchela':'خنشلة','Souk Ahras':'سوق أهراس','Tipaza':'تيبازة','Mila':'ميلة','Aïn Defla':'عين الدفلى','Naâma':'النعامة','Aïn Témouchent':'عين تموشنت','Ghardaïa':'غرداية','Relizane':'غليزان','Timimoun':'تيميمون','Bordj Badji Mokhtar':'برج باجي مختار','Ouled Djellal':'أولاد جلال','Béni Abbès':'بني عباس','In Salah':'عين صالح','In Guezzam':'عين قزام','Touggourt':'تقرت','Djanet':'جانت','El M\'Ghair':'المغير','El Menia':'المنيعة',Nouveau:'جديد','Prix réduit':'سعر مخفّض',Vendu:'مباع',Loué:'مؤجَّر','Tous':'الكل','Vente':'بيع','Location':'كراء','Location vacances':'كراء موسمي','Acheter ou louer':'شراء أو كراء','Acheter':'شراء','Louer':'كراء','Vacances':'عطلات','Appartement':'شقة','Duplex':'دوبلكس','Villa':'فيلا','Niveau de villa':'طابق من فيلا','Immeuble':'عمارة','Local commercial':'محل تجاري','Local':'محل تجاري','Bureau':'مكتب','Dépôt / Hangar':'مستودع / هنغار','Terrain':'أرض','Ferme':'مزرعة','Habitat':'السكن','Commerce et professionnel':'تجاري ومهني','Terrains':'أراضٍ','Studio':'ستوديو','Neuf':'جديد','Bon état':'حالة جيدة','À rénover':'يحتاج ترميماً','En construction':'قيد الإنجاز','Semi-fini':'شبه منتهي','Acte notarié':'عقد موثَّق','Livret foncier':'دفتر عقاري','Acte administratif':'عقد إداري','Permis de construire':'رخصة البناء','Certificat de conformité':'شهادة المطابقة','Décision d’attribution':'مقرر استفادة','Prix négociable':'السعر قابل للتفاوض','Facilités de paiement':'تسهيلات في الدفع','Crédit bancaire possible':'قرض بنكي ممكن','Dans le bien':'داخل العقار','Résidence':'الإقامة','Autour du bien':'محيط العقار','M DA':'مليون دج','DA':'دج','/mois':'/شهر','/nuit':'/ليلة','m²':'م²','Choisissez Vente ou Location':'اختاروا بيعاً أو كراءً','Tous les types':'كل الأنواع','Tous types':'كل الأنواع','Toutes les communes':'كل البلديات','Tous budgets':'كل الميزانيات','Aucun minimum':'بدون حد أدنى','Aucun maximum':'بدون حد أقصى','Toutes surfaces':'كل المساحات','Tous les états':'كل الحالات','Recommandés':'الموصى بها','Prix croissant':'السعر تصاعدياً','Prix décroissant':'السعر تنازلياً','Surface décroissante':'المساحة تنازلياً','Peu importe':'لا يهم','Transaction':'المعاملة','Type':'النوع','Surface':'المساحة','Étage':'الطابق','État':'الحالة','Documents':'الوثائق','Conditions':'الشروط','Bonjour Urban Immo, voici ce que je cherche :':'السلام عليكم Urban Immo، هذا ما أبحث عنه :','Commune':'البلدية','Budget minimum':'الميزانية الدنيا','Budget maximum':'الميزانية القصوى','Surface minimale':'المساحة الدنيا','État du bien':'حالة العقار','Documents du bien':'وثائق العقار','Conditions de vente':'شروط البيع','Commodités':'المزايا','Source : site web (ma recherche)':'المصدر : الموقع الإلكتروني (طلب بحث)'};
 function trFloor(f){f=String(f||'');var m;
  if(/^rez/i.test(f))return 'الطابق الأرضي';
  if(m=f.match(/^(\d+)\s*(?:e|er|ème)\s*étage/i))return 'الطابق '+m[1];
@@ -904,11 +905,11 @@ const BUDGETS={'Vente':[5,8,10,12,15,20,25,30,40,50,70,100,150,200,300].map(m=>m
 const bl=(v,d)=>d==='Vente'?(v/1e6)+' '+T('M DA'):fmt(v)+' '+T('DA');
 const M2S=[30,50,70,90,120,150,200,300,500];
 function norm(p){
-  p.deal=p.deal||'Vente';if(p.type==='Local')p.type='Local commercial';
+  p.deal=p.deal||'Vente';p.wilaya=p.wilaya||'Alger';if(p.type==='Local')p.type='Local commercial';
   p.layout=p.layout||(LAYTYPES.includes(p.type)&&p.rooms>0?(p.rooms>=6?'F6+':'F'+p.rooms):'');
   p.cond=p.cond||'';p.docs=p.docs||[];p.terms=p.terms||[];p.commune=(p.loc||'').split(',')[0].trim();return p;
 }
-const state={deal:'',type:'',loc:'',min:0,max:0,lay:new Set(),m2:0,cond:'',docs:new Set(),terms:new Set(),am:new Set(),sort:''};
+const state={deal:'',wil:'',type:'',loc:'',min:0,max:0,lay:new Set(),m2:0,cond:'',docs:new Set(),terms:new Set(),am:new Set(),sort:''};
 const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
 const typeOpts=all=>opt('',all)+TYPES.map(([g,l])=>`<optgroup label="${esc(T(g))}">${l.map(t=>opt(t,T(t))).join('')}</optgroup>`).join('');
 const budgetOpts=(deal,all,cur)=>deal?opt('',all)+BUDGETS[deal].map(v=>opt(v,bl(v,deal),+cur===v)).join(''):opt('',T('Choisissez Vente ou Location'));
@@ -933,7 +934,12 @@ $('#q-type').innerHTML=typeOpts(T('Tous types'));
 $('#q-am').innerHTML=opt('',T('Peu importe'))+AMG.map(([g,ks])=>`<optgroup label="${esc(T(g))}">${ks.map(k=>opt(k,AM[k][0])).join('')}</optgroup>`).join('');
 const qBud=()=>{$('#q-budget').innerHTML=budgetOpts($('#q-deal').value,T('Tous budgets'));};
 $('#q-deal').onchange=qBud;qBud();
-function refreshLocs(){const l=[...new Set(PROPS.map(p=>p.commune).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+function refreshLocs(){
+  const w=[...new Set(PROPS.map(p=>p.wilaya))].sort((a,b)=>a.localeCompare(b));
+  if(state.wil&&!w.includes(state.wil))state.wil='';
+  $('#f-wil').innerHTML=opt('',T('Toutes les wilayas'))+w.map(x=>opt(x,T(x))).join('');$('#f-wil').value=state.wil;$('#wil-box').hidden=w.length<2;
+  const l=[...new Set(PROPS.filter(p=>!state.wil||p.wilaya===state.wil).map(p=>p.commune).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  if(state.loc&&!l.includes(state.loc))state.loc='';
   $('#f-loc').innerHTML=opt('',T('Toutes les communes'))+l.map(x=>opt(x,x)).join('');$('#f-loc').value=state.loc;}
 function syncUI(){
   $$('#f-deal .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k===state.deal));
@@ -949,12 +955,13 @@ function syncUI(){
   const n=(state.m2?1:0)+(state.cond?1:0)+state.docs.size+state.terms.size+state.am.size;
   $('#more-n').hidden=!n;$('#more-n').textContent=n;
 }
-const resetState=()=>{Object.assign(state,{deal:'',type:'',loc:'',min:0,max:0,m2:0,cond:'',sort:''});['lay','docs','terms','am'].forEach(k=>state[k].clear());};
+const resetState=()=>{Object.assign(state,{deal:'',wil:'',type:'',loc:'',min:0,max:0,m2:0,cond:'',sort:''});['lay','docs','terms','am'].forEach(k=>state[k].clear());};
 [['#f-type','type'],['#f-loc','loc'],['#f-cond','cond'],['#f-sort','sort']].forEach(([id,k])=>$(id).onchange=e=>{state[k]=e.target.value;syncUI();update();});
+$('#f-wil').onchange=e=>{state.wil=e.target.value;state.loc='';refreshLocs();update();};
 $('#f-min').onchange=e=>{state.min=+e.target.value||0;update()};
 $('#f-max').onchange=e=>{state.max=+e.target.value||0;update()};
 $('#f-m2').onchange=e=>{state.m2=+e.target.value||0;syncUI();update()};
-$('#reset').onclick=()=>{resetState();syncUI();update();};
+$('#reset').onclick=()=>{resetState();refreshLocs();syncUI();update();};
 $('#qs').addEventListener('submit',e=>{
   e.preventDefault();resetState();
   state.deal=$('#q-deal').value;state.type=$('#q-type').value;state.max=+$('#q-budget').value||0;
@@ -965,6 +972,7 @@ $('#qs').addEventListener('submit',e=>{
 syncUI();
 
 const tagText=p=>p.badge?T(p.badge):[p.deal==='Vente'?'':T(p.deal),T(p.type)+(p.layout?' '+T(p.layout):'')].filter(Boolean).join(' · ');
+const locTxt=p=>p.loc+(p.wilaya&&p.wilaya!=='Alger'?', '+T(p.wilaya):'');
 const unitTxt=p=>T('DA')+T(DEAL_UNIT[p.deal]);
 function specsOf(p){
   const s=[`<span>${p.m2} م²</span>`];
@@ -982,7 +990,7 @@ function card(p,i,enter){
     <div class="art">${cover(p)}<span class="tag">${esc(tagText(p))}</span>${p.example?'<span class="tag ex">مثال</span>':''}<div class="pr">${fmt(p.price)} <small>${unitTxt(p)}</small></div></div>
     <div class="cbody">
       <h3>${esc(p.title)}</h3>
-      <div class="loc">${ico('pin_')}${esc(p.loc)}</div>
+      <div class="loc">${ico('pin_')}${esc(locTxt(p))}</div>
       <div class="specs">${specsOf(p).join('')}</div>
       <ul class="am">${p.am.map(k=>`<li>${ico(k)}${AM[k][0]}</li>`).join('')}</ul>
       ${p.terms.length?`<div class="terms">${p.terms.map(t=>esc(T(t))).join(' · ')}</div>`:''}
@@ -993,7 +1001,7 @@ function card(p,i,enter){
     </div></article>`;
 }
 function filtered(){
-  const L=PROPS.filter(p=>(!state.deal||p.deal===state.deal)&&(!state.type||p.type===state.type)&&(!state.loc||p.commune===state.loc)
+  const L=PROPS.filter(p=>(!state.deal||p.deal===state.deal)&&(!state.wil||p.wilaya===state.wil)&&(!state.type||p.type===state.type)&&(!state.loc||p.commune===state.loc)
     &&(!state.min||p.price>=state.min)&&(!state.max||p.price<=state.max)&&(!state.lay.size||state.lay.has(p.layout))
     &&(p.m2>=state.m2)&&(!state.cond||p.cond===state.cond)
     &&[...state.docs].every(k=>p.docs.includes(k))&&[...state.terms].every(k=>p.terms.includes(k))&&[...state.am].every(k=>p.am.includes(k)));
@@ -1005,7 +1013,7 @@ function reqMsg(){
   const add=(k,v)=>{if(v)L.push(T(k)+' : '+v);};
   add('Transaction',state.deal&&T(state.deal));
   add('Type',[state.type&&T(state.type),[...state.lay].map(x=>T(x)).join('/')].filter(Boolean).join(' '));
-  add('Commune',state.loc);
+  add('Wilaya',state.wil&&T(state.wil));add('Commune',state.loc);
   add('Budget minimum',state.min&&bl(state.min,state.deal));add('Budget maximum',state.max&&bl(state.max,state.deal));
   add('Surface minimale',state.m2&&state.m2+' '+T('m²'));add('État du bien',state.cond&&T(state.cond));
   add('Documents du bien',[...state.docs].map(x=>T(x)).join(', '));add('Conditions de vente',[...state.terms].map(x=>T(x)).join(', '));
@@ -1015,7 +1023,7 @@ function reqMsg(){
 let first=true;
 function draw(enter){
   const list=filtered();
-  const any=state.sort||state.deal||state.type||state.loc||state.min||state.max||state.lay.size||state.m2||state.cond||state.docs.size||state.terms.size||state.am.size;
+  const any=state.sort||state.deal||state.wil||state.type||state.loc||state.min||state.max||state.lay.size||state.m2||state.cond||state.docs.size||state.terms.size||state.am.size;
   $('#count').textContent=!PROPS.length?'':list.length===0?'لا يوجد عقار مطابق':(list.length+(any?' عقار مطابق':' عقار متاح'));
   $('#reset').hidden=!any;
   $('#reqBtn').href='https://wa.me/213552034671?text='+encodeURIComponent(reqMsg());
@@ -1063,7 +1071,7 @@ function openDetail(id){
      <span class="eyebrow" style="color:var(--gold-text)">${esc(tagText(p))}</span>
      <h3 id="d-title">${esc(p.title)}</h3>
      <div class="price">${fmt(p.price)} ${unitTxt(p)}</div>
-     <div class="loc">${ico('pin_')}${esc(p.loc)}</div>
+     <div class="loc">${ico('pin_')}${esc(locTxt(p))}</div>
      <div class="specs">${specs.join('')}</div>
      ${kv(p)}
      <p style="color:var(--muted)">${esc(p.text||'')}</p>
@@ -1156,7 +1164,7 @@ async function loadRemote(){
     if(!r.ok)return;
     const rows=await r.json();
     if(!Array.isArray(rows))return;
-    PROPS=rows.map(p=>norm({id:p.id,type:p.type,title:p.title,loc:p.loc||'',price:+p.price||0,m2:p.m2||0,rooms:p.rooms||0,floor:p.floor||'',am:(p.am||[]).filter(k=>AM[k]),text:p.description||'',photos:p.photos||[],badge:p.badge||'',deal:p.deal,layout:p.layout,cond:p.cond,docs:p.docs,terms:p.terms}));
+    PROPS=rows.map(p=>norm({id:p.id,type:p.type,title:p.title,loc:p.loc||'',price:+p.price||0,m2:p.m2||0,rooms:p.rooms||0,floor:p.floor||'',am:(p.am||[]).filter(k=>AM[k]),text:p.description||'',photos:p.photos||[],badge:p.badge||'',deal:p.deal,wilaya:p.wilaya,layout:p.layout,cond:p.cond,docs:p.docs,terms:p.terms}));
     REMOTE=true;
   }catch(_){}
 }

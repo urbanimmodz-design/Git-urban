@@ -10,6 +10,7 @@ create table if not exists public.properties (
   title       text   not null check (char_length(title) between 1 and 160),
   deal        text   not null default 'Vente' check (deal in ('Vente','Location','Location vacances')),
   type        text   not null default 'Appartement' check (type in ('Appartement','Duplex','Villa','Niveau de villa','Immeuble','Local','Local commercial','Bureau','Dépôt / Hangar','Terrain','Ferme')),
+  wilaya      text   not null default 'Alger',
   layout      text   not null default '',
   cond        text   not null default '',
   docs        text[] not null default '{}',

@@ -17,3 +17,5 @@ alter table public.properties add constraint properties_deal_check
   check (deal in ('Vente','Location','Location vacances'));
 
 update public.properties set type='Local commercial' where type='Local';
+
+alter table public.properties add column if not exists wilaya text not null default 'Alger';
