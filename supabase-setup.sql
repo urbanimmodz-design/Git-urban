@@ -1,6 +1,7 @@
 -- =====================================================================
 -- URBAN IMMO : base de données (à coller UNE FOIS dans Supabase)
 -- Supabase > SQL Editor > New query > coller tout ce fichier > Run
+-- IMPORTANT : lancez ensuite supabase-upgrade-securite.sql (et relancez-le si vous relancez ce fichier).
 -- =====================================================================
 
 -- 1) Les biens affichés sur le site

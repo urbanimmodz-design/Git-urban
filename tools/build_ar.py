@@ -213,3 +213,7 @@ if 'hreflang="ar"' not in idx:
         (root/'ar.html').write_text(a, encoding='utf-8')
 print('éléments non trouvés :', len(miss))
 for m in miss: print('  -', m)
+
+# ---------- 5) Politique de sécurité (empreintes des scripts) ----------
+import runpy
+runpy.run_path(str(root/'tools'/'csp.py'))

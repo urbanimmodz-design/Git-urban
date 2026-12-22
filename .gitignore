@@ -1,0 +1,17 @@
+# Ne jamais publier : secrets, sauvegardes, exports de clients
+.env
+.env.*
+*.pem
+*.key
+*.bak
+*.backup
+*.old
+*~
+*.map
+*.csv
+*.xlsx
+*.dump
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db

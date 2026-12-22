@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WNPdaKMy5YBHF0rwp1cq0c7DacCu58f/MRnz8Ax5Jh4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://pockhyoesrjekgaqiftw.supabase.co; connect-src 'self' https://pockhyoesrjekgaqiftw.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Urban Immo · Administration</title>
@@ -179,7 +181,7 @@ dialog::backdrop{background:rgba(8,24,15,.65);backdrop-filter:blur(5px)}
   </form>
   <form class="auth-card" id="newPassForm" hidden novalidate>
     <h1>Nouveau mot de passe</h1>
-    <label class="fl" for="n-pass">Nouveau mot de passe (8 caractères minimum)<input id="n-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="fl" for="n-pass">Nouveau mot de passe (12 caractères minimum)<input id="n-pass" type="password" autocomplete="new-password" minlength="12" required></label>
     <div class="err" id="n-err" role="alert"></div>
     <button class="btn btn-p" type="submit">Enregistrer</button>
   </form>
@@ -211,6 +213,7 @@ dialog::backdrop{background:rgba(8,24,15,.65);backdrop-filter:blur(5px)}
       <!-- Tableau de bord -->
       <section id="t-dash">
         <div class="head"><h2>Tableau de bord</h2><button class="btn btn-o btn-s" id="refresh" type="button">Actualiser</button></div>
+        <div class="panel" id="secPanel" style="margin-bottom:18px;border-color:#b3261e" hidden><h3>Alertes de sécurité</h3><div id="secList"></div><button class="btn btn-o btn-s" id="secClear" type="button">J'ai vu, effacer</button></div>
         <div class="kpis" id="kpis"></div>
         <div class="cols">
           <div class="panel"><h3>Prochains rendez-vous</h3><div id="up"></div></div>
@@ -447,11 +450,12 @@ dialog::backdrop{background:rgba(8,24,15,.65);backdrop-filter:blur(5px)}
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn btn-o" type="button" id="cfNo">Annuler</button><button class="btn btn-d" type="button" id="cfYes">Supprimer</button></div></div>
 </dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="vendor/supabase-2.119.2.js"></script>
 <script src="config.js"></script>
 <script src="biens.js"></script>
 <script>
 const CFG = window.URBAN_CONFIG || {};
+if(window.top !== window.self){ document.documentElement.innerHTML=''; throw new Error('cadre interdit'); }
 const ADMIN = (CFG.ADMIN_EMAIL || '').toLowerCase();
 const AM = {ascenseur:'Ascenseur',balcon:'Balcon',terrasse:'Terrasse',jardin:'Jardin',garage:'Garage',parking:'Parking',cave:'Cave / dépôt',cuisine:'Cuisine équipée',clim:'Climatisation',chauffage:'Chauffage central',gaz:'Gaz de ville',meuble:'Meublé',vue:'Vue dégagée',cloture:'Clôturé',secure:'Sécurisé',gardien:'Gardien / interphone',calme:'Quartier calme',tram:'Tramway',metro:'Métro',mosquee:'Mosquée',commerces:'Commerces',ecoles:'Écoles',hopital:'Clinique / hôpital',mer:'Proche de la mer'};
 const AMG=[['Dans le bien',['ascenseur','balcon','terrasse','jardin','garage','parking','cave','cuisine','clim','chauffage','gaz','meuble','vue']],['Résidence',['cloture','secure','gardien','calme']],['Autour du bien',['tram','metro','mosquee','commerces','ecoles','hopital','mer']]];
@@ -481,18 +485,35 @@ let sb, props = [], leads = [], tasks = [], book = [], groups = [], crmReady = t
 function show(id){['noconf','login','app'].forEach(k=>$('#'+k).hidden=k!==id);}
 (async function boot(){
   if(!CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY || !window.supabase){show('noconf');return;}
+  const recovery = /type=recovery/.test(location.hash);  // lien « mot de passe oublié »
   sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
   sb.auth.onAuthStateChange(async (ev, session) => {
     if(ev==='PASSWORD_RECOVERY'){show('login');$('#loginForm').hidden=true;$('#newPassForm').hidden=false;}
   });
   const {data} = await sb.auth.getSession();
-  if(data && data.session) await enter(data.session); else show('login');
+  if(recovery && data && data.session){ show('login'); $('#loginForm').hidden=true; $('#newPassForm').hidden=false; }
+  else if(data && data.session && seen() && Date.now()-seen()>IDLE_MS){ await sb.auth.signOut(); show('login'); }
+  else if(data && data.session) await enter(data.session); else show('login');
 })();
+
+/* Déconnexion automatique après 60 minutes sans activité */
+const IDLE_MS = 60*60*1000, IDLE_KEY = 'urban-admin-seen';
+const seen = () => { try{return +localStorage.getItem(IDLE_KEY)||0;}catch(_){return 0;} };
+let lastTouch = 0;
+const touch = (force) => { const n=Date.now(); if(!force && n-lastTouch<15000) return; lastTouch=n; try{localStorage.setItem(IDLE_KEY,n);}catch(_){} };
+async function idleCheck(){
+  if($('#app').hidden || !seen() || Date.now()-seen()<IDLE_MS) return false;
+  await sb.auth.signOut(); leads=[];props=[];tasks=[];book=[];groups=[]; show('login');
+  $('#l-err').textContent='Session fermée après 60 minutes sans activité.'; return true;
+}
+['pointerdown','keydown','scroll'].forEach(ev=>addEventListener(ev,async()=>{ if(!$('#app').hidden && !(await idleCheck())) touch(); },{passive:true,capture:true}));
+setInterval(idleCheck, 60000);
 
 async function enter(session){
   const email = (session.user.email||'').toLowerCase();
   if(ADMIN && email !== ADMIN){ await sb.auth.signOut(); show('login'); $('#l-err').textContent="Ce compte n'a pas accès à l'administration."; return; }
   $('#who').textContent = session.user.email;
+  touch(true);
   show('app');
   await loadAll();
 }
@@ -520,7 +541,7 @@ $('#forgot').onclick = async ()=>{
 $('#newPassForm').addEventListener('submit', async e=>{
   e.preventDefault();
   const p=$('#n-pass').value;
-  if(p.length<8){$('#n-err').textContent='8 caractères minimum.';return;}
+  if(p.length<12){$('#n-err').textContent='12 caractères minimum.';return;}
   const {error}=await sb.auth.updateUser({password:p});
   if(error){$('#n-err').textContent="Le mot de passe n'a pas pu être changé.";return;}
   toast('Mot de passe changé');
@@ -554,8 +575,18 @@ async function loadAll(manual){
   crmReady=!(t.error||b.error||g.error);
   tasks=crmReady?(t.data||[]):[];book=crmReady?(b.data||[]):[];groups=crmReady?(g.data||[]):[];
   renderAll();
+  loadSecurity();
   if(manual)toast('Données à jour');
 }
+let secIds = [];
+async function loadSecurity(){
+  const {data,error}=await sb.from('security_events').select('*').order('id',{ascending:false}).limit(20);
+  const rows=error?[]:(data||[]); secIds=rows.map(r=>r.id);
+  $('#secPanel').hidden=!rows.length;
+  $('#secList').innerHTML=rows.map(r=>`<p style="margin:0 0 8px"><b>${esc(r.kind)}</b> · ${esc(new Date(r.created_at).toLocaleString('fr-FR'))}<br>${esc(r.detail)}</p>`).join('');
+  if(rows.length) toast(rows.length+' alerte(s) de sécurité, voir le tableau de bord',true);
+}
+$('#secClear').onclick=async()=>{const {error}=await sb.from('security_events').delete().in('id',secIds);if(error){toast('Suppression impossible',true);return;}loadSecurity();};
 function renderAll(){renderDash();renderLeads();renderProps();renderTasks();renderBook();renderGroups();}
 const propById = id => props.find(p=>p.id===id);
 
@@ -641,10 +672,12 @@ $('#fLead').addEventListener('submit',async e=>{
   if(res.error){$('#lf-err').textContent="L'enregistrement a échoué. Vérifiez les champs.";return;}
   $('#dLead').close();await loadAll();toast('Contact enregistré');
 });
+/* Empêche Excel d'exécuter comme formule un texte saisi par un visiteur */
+function csvCell(v){let s=String(v??'');if(/^\s*[=+\-@]|^[\t\r]/.test(s)&&!/^\+[\d\s().-]*$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 $('#csv').onclick=()=>{
   const cols=['created_at','name','phone','email','source','property_label','visit_date','slot','status','message','notes'];
   const head=['Reçu le','Nom','Téléphone','E-mail','Origine','Bien','Date de visite','Créneau','Statut','Message','Notes'];
-  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const q=csvCell;
   const csv='\ufeff'+[head.map(q).join(';'),...leads.map(l=>cols.map(c=>q(l[c])).join(';'))].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='contacts-urban-immo-'+isoToday()+'.csv';document.body.appendChild(a);a.click();a.remove();
 };
@@ -792,7 +825,7 @@ function chipRow(id,items,cur,cb){
   el.onclick=e=>{const b=e.target.closest('.chip');if(b)cb(b.dataset.v);};
 }
 function csvDownload(name,head,cols,rows){
-  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const q=csvCell;
   const csv='\ufeff'+[head.map(q).join(';'),...rows.map(r=>cols.map(c=>q(r[c])).join(';'))].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name+'-'+isoToday()+'.csv';document.body.appendChild(a);a.click();a.remove();
 }

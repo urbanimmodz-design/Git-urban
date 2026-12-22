@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-a2RC/ZC8RQbPi0XF00DMrNi7fccT1cKe48/6K3WRWo8=' 'sha256-jMGoWgudNTCgG1DCGSsRjXpzLMZTXphsAez1t5ShQzY=' 'sha256-taJXORmwR1BmR/AmQ7OqMp4wifJ/Tg+GXVBDvyOCOpQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://pockhyoesrjekgaqiftw.supabase.co; connect-src 'self' https://pockhyoesrjekgaqiftw.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Urban Immo | مستشار عقاري في الجزائر العاصمة</title>
 <meta name="description" content="Urban Immo، مستشار عقاري في برج الكيفان، الجزائر العاصمة. تصفّحوا الشقق والفيلات والأراضي والمحلات واحجزوا زيارتكم في دقيقتين.">
@@ -770,7 +772,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');
 const ico = k => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(AM[k]?AM[k][1]:EXTRA[k])+'</svg>';
-const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 $$('svg[data-i]').forEach(s=>{const k=s.dataset.i;s.innerHTML=AM[k]?AM[k][1]:EXTRA[k];});
 $$('svg[data-f]').forEach(s=>{s.innerHTML=GLYPH[s.dataset.f];});
@@ -1170,10 +1172,10 @@ $('#vf').addEventListener('submit',async e=>{
   e.preventDefault();
   const name=$('#v-name').value.trim(),phone=$('#v-phone').value.trim(),date=$('#v-date').value;
   const okPhone=/^[+\d][\d\s.\-]{7,}$/.test(phone);
-  $('#e-name').textContent=name?'':'أدخلوا اسمكم.';
+  $('#e-name').textContent=name.length>=2?'':'أدخلوا اسمكم.';
   $('#e-phone').textContent=okPhone?'':'أدخلوا رقماً صحيحاً، مثلاً 0555 12 34 56.';
   $('#e-date').textContent=date?'':'اختاروا تاريخ الزيارة.';
-  if(!name||!okPhone||!date)return;
+  if(name.length<2||!okPhone||!date)return;
   const p=PROPS.find(x=>x.id==sel.value);
   const d=new Date(date+'T12:00:00').toLocaleDateString('ar-DZ-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
   const msg=['السلام عليكم Urban Immo، أرغب في زيارة عقار.','',
@@ -1184,8 +1186,10 @@ $('#vf').addEventListener('submit',async e=>{
   $('#v-bien').value=p?`${p.title}, ${p.loc} (${fmt(p.price)} دج)`:'لم يُحدَّد بعد';
   const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='جارٍ الإرسال…';
   const C=window.URBAN_CONFIG||{};
-  const netP=fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(e.target)).toString()}).then(r=>r.ok).catch(()=>false);
-  const dbP=(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY)?fetch(C.SUPABASE_URL+'/rest/v1/leads',{method:'POST',headers:{...authH(C),'Content-Type':'application/json',Prefer:'return=minimal'},
+  const bot=!!e.target.elements['bot-field']?.value;
+  /* Netlify Forms n'existe pas sur GitHub Pages : on n'y envoie pas les données du client */
+  const netP=/github\.io$/.test(location.hostname)?Promise.resolve(false):fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(e.target)).toString()}).then(r=>r.ok).catch(()=>false);
+  const dbP=(!bot&&C.SUPABASE_URL&&C.SUPABASE_ANON_KEY)?fetch(C.SUPABASE_URL+'/rest/v1/leads',{method:'POST',headers:{...authH(C),'Content-Type':'application/json',Prefer:'return=minimal'},
     body:JSON.stringify({name,phone,property_id:(REMOTE&&p)?p.id:null,property_label:p?`${p.title}, ${p.loc} (${fmt(p.price)} DA)`:'',visit_date:date,slot:$('#v-slot').value,message:$('#v-msg').value.trim(),status:'nouveau',source:'site'})}).then(r=>r.ok).catch(()=>false):Promise.resolve(false);
   const sent=(await Promise.all([netP,dbP])).some(Boolean);
   btn.disabled=false;btn.textContent='تحضير طلب الزيارة';

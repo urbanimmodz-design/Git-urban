@@ -81,3 +81,19 @@ Sur le site, les visiteurs filtrent par tous ces critères, trient par prix ou s
 - **Projet en pause** : sur l'offre gratuite, Supabase met un projet en pause après environ 7 jours sans aucune activité. Ouvrez simplement l'espace admin de temps en temps, ou réactivez-le d'un clic dans le tableau de bord Supabase.
 - **Sauvegarde** : le bouton **Exporter (CSV)** télécharge tous vos contacts, ouvrable dans Excel.
 - **Données personnelles** : les demandes contiennent les noms et téléphones de vos clients. Gardez votre mot de passe pour vous.
+
+## Sécurité
+
+**Une fois : SQL Editor.** Lancez `supabase-upgrade-securite.sql` (après les autres scripts). Si vous relancez `supabase-setup.sql`, relancez ensuite ce fichier.
+
+**Une fois : réglages Supabase (Authentication)**
+1. Sign In / Providers : **désactivez « Allow new users to sign up »** ; laissez « Confirm email » activé.
+2. Providers > Email : longueur minimale du mot de passe **12**, expiration du lien/code e-mail **900** secondes.
+3. URL Configuration : Site URL `https://urbanimmodz-design.github.io/Git-urban/` ; Redirect URLs `https://urbanimmodz-design.github.io/Git-urban/admin.html`.
+4. Rate Limits : gardez des limites basses.
+
+**Comptes** : activez la double authentification sur GitHub, Supabase et votre boîte Gmail.
+
+**Surveillance** : les alertes apparaissent sur le tableau de bord. Les connexions échouées sont dans Supabase > Logs > Auth.
+
+**Si vous modifiez un script dans `index.html` ou `admin.html`** : lancez `python3 tools/build_ar.py`, sinon le navigateur bloquera le script (c'est la protection contre l'injection).
