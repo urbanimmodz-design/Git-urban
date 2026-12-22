@@ -373,6 +373,12 @@ footer p{font-size:14.5px;opacity:.9}
 .card .tag:not(.ex){max-width:68%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .req{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:28px;padding:22px;border-radius:24px;background:var(--surface);border:1px solid var(--line)}
 .req p{margin:4px 0 0;color:var(--muted);max-width:40rem}
+.chip.zero{opacity:.6}
+.chip .n{font-size:12px;opacity:.75;margin-inline-start:2px;color:inherit}
+.scrollbox{max-height:220px;overflow:auto;padding:2px}
+.sub{margin:10px 0 6px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mini{margin-top:10px}
+.mini>summary{cursor:pointer;font-weight:600;color:var(--gold-text);min-height:40px;display:flex;align-items:center}
 
 /* ---- Version arabe (RTL) ---- */
 :root{--serif:'Cairo','Segoe UI',Tahoma,sans-serif;--sans:'Cairo','Segoe UI',Tahoma,sans-serif}
@@ -467,12 +473,22 @@ html[dir=rtl] .crow{border-radius:28px 999px 999px 28px;padding:14px 14px 14px 1
     <div class="filters" data-r>
       <div>
         <div class="fl" id="deal-label" style="margin-bottom:8px">نوع المعاملة</div>
-        <div class="seg" id="f-deal" role="group" aria-labelledby="deal-label"></div>
+        <div class="chips" id="f-deal" role="group" aria-labelledby="deal-label"></div>
+      </div>
+      <div>
+        <div class="fl" id="type-label" style="margin-bottom:8px">نوع العقار (يمكن اختيار عدة أنواع)</div>
+        <div id="type-chips" role="group" aria-labelledby="type-label"></div>
+      </div>
+      <div>
+        <div class="fl" id="wil-label" style="margin-bottom:8px">الولاية (يمكن اختيار عدة ولايات)</div>
+        <div class="chips" id="wil-top" role="group" aria-labelledby="wil-label"></div>
+        <details class="mini"><summary>كل الولايات</summary><div class="chips" id="wil-rest" style="margin-top:8px"></div></details>
+      </div>
+      <div id="loc-box" hidden>
+        <div class="fl" id="loc-label" style="margin-bottom:4px">البلديات</div>
+        <div id="loc-chips" role="group" aria-labelledby="loc-label"></div>
       </div>
       <div class="frow">
-        <label class="fl" for="f-type">نوع العقار<select id="f-type"></select></label>
-        <label class="fl" for="f-wil" id="wil-box">الولاية<select id="f-wil"></select></label>
-        <label class="fl" for="f-loc">البلدية / الحي<select id="f-loc"></select></label>
         <label class="fl" for="f-min">الميزانية الدنيا<select id="f-min"></select></label>
         <label class="fl" for="f-max">الميزانية القصوى<select id="f-max"></select></label>
       </div>
@@ -485,9 +501,9 @@ html[dir=rtl] .crow{border-radius:28px 999px 999px 28px;padding:14px 14px 14px 1
         <div class="blk">
           <div class="frow">
             <label class="fl" for="f-m2">المساحة الدنيا<select id="f-m2"></select></label>
-            <label class="fl" for="f-cond">حالة العقار<select id="f-cond"></select></label>
             <label class="fl" for="f-sort">الترتيب حسب<select id="f-sort"></select></label>
           </div>
+          <div><div class="fl" id="cond-label" style="margin-bottom:8px">حالة العقار</div><div class="chips" id="cond-chips" role="group" aria-labelledby="cond-label"></div></div>
           <div><div class="fl" id="docs-label" style="margin-bottom:8px">وثائق العقار</div><div class="chips" id="docs-chips" role="group" aria-labelledby="docs-label"></div></div>
           <div><div class="fl" id="terms-label" style="margin-bottom:8px">شروط البيع</div><div class="chips" id="terms-chips" role="group" aria-labelledby="terms-label"></div></div>
           <div id="am-groups"></div>
@@ -688,7 +704,7 @@ html[dir=rtl] .crow{border-radius:28px 999px 999px 28px;padding:14px 14px 14px 1
 <script src="biens.js"></script>
 <script>
 /* Version arabe : traductions des biens d'exemple et des libellés */
-var TAR={'Toutes les wilayas':'كل الولايات','Adrar':'أدرار','Chlef':'الشلف','Laghouat':'الأغواط','Oum El Bouaghi':'أم البواقي','Batna':'باتنة','Béjaïa':'بجاية','Biskra':'بسكرة','Béchar':'بشار','Blida':'البليدة','Bouira':'البويرة','Tamanrasset':'تمنراست','Tébessa':'تبسة','Tlemcen':'تلمسان','Tiaret':'تيارت','Tizi Ouzou':'تيزي وزو','Alger':'الجزائر','Djelfa':'الجلفة','Jijel':'جيجل','Sétif':'سطيف','Saïda':'سعيدة','Skikda':'سكيكدة','Sidi Bel Abbès':'سيدي بلعباس','Annaba':'عنابة','Guelma':'قالمة','Constantine':'قسنطينة','Médéa':'المدية','Mostaganem':'مستغانم','M\'Sila':'المسيلة','Mascara':'معسكر','Ouargla':'ورقلة','Oran':'وهران','El Bayadh':'البيض','Illizi':'إليزي','Bordj Bou Arréridj':'برج بوعريريج','Boumerdès':'بومرداس','El Tarf':'الطارف','Tindouf':'تندوف','Tissemsilt':'تيسمسيلت','El Oued':'الوادي','Khenchela':'خنشلة','Souk Ahras':'سوق أهراس','Tipaza':'تيبازة','Mila':'ميلة','Aïn Defla':'عين الدفلى','Naâma':'النعامة','Aïn Témouchent':'عين تموشنت','Ghardaïa':'غرداية','Relizane':'غليزان','Timimoun':'تيميمون','Bordj Badji Mokhtar':'برج باجي مختار','Ouled Djellal':'أولاد جلال','Béni Abbès':'بني عباس','In Salah':'عين صالح','In Guezzam':'عين قزام','Touggourt':'تقرت','Djanet':'جانت','El M\'Ghair':'المغير','El Menia':'المنيعة',Nouveau:'جديد','Prix réduit':'سعر مخفّض',Vendu:'مباع',Loué:'مؤجَّر','Tous':'الكل','Vente':'بيع','Location':'كراء','Location vacances':'كراء موسمي','Acheter ou louer':'شراء أو كراء','Acheter':'شراء','Louer':'كراء','Vacances':'عطلات','Appartement':'شقة','Duplex':'دوبلكس','Villa':'فيلا','Niveau de villa':'طابق من فيلا','Immeuble':'عمارة','Local commercial':'محل تجاري','Local':'محل تجاري','Bureau':'مكتب','Dépôt / Hangar':'مستودع / هنغار','Terrain':'أرض','Ferme':'مزرعة','Habitat':'السكن','Commerce et professionnel':'تجاري ومهني','Terrains':'أراضٍ','Studio':'ستوديو','Neuf':'جديد','Bon état':'حالة جيدة','À rénover':'يحتاج ترميماً','En construction':'قيد الإنجاز','Semi-fini':'شبه منتهي','Acte notarié':'عقد موثَّق','Livret foncier':'دفتر عقاري','Acte administratif':'عقد إداري','Permis de construire':'رخصة البناء','Certificat de conformité':'شهادة المطابقة','Décision d’attribution':'مقرر استفادة','Prix négociable':'السعر قابل للتفاوض','Facilités de paiement':'تسهيلات في الدفع','Crédit bancaire possible':'قرض بنكي ممكن','Dans le bien':'داخل العقار','Résidence':'الإقامة','Autour du bien':'محيط العقار','M DA':'مليون دج','DA':'دج','/mois':'/شهر','/nuit':'/ليلة','m²':'م²','Choisissez Vente ou Location':'اختاروا بيعاً أو كراءً','Tous les types':'كل الأنواع','Tous types':'كل الأنواع','Toutes les communes':'كل البلديات','Tous budgets':'كل الميزانيات','Aucun minimum':'بدون حد أدنى','Aucun maximum':'بدون حد أقصى','Toutes surfaces':'كل المساحات','Tous les états':'كل الحالات','Recommandés':'الموصى بها','Prix croissant':'السعر تصاعدياً','Prix décroissant':'السعر تنازلياً','Surface décroissante':'المساحة تنازلياً','Peu importe':'لا يهم','Transaction':'المعاملة','Type':'النوع','Surface':'المساحة','Étage':'الطابق','État':'الحالة','Documents':'الوثائق','Conditions':'الشروط','Bonjour Urban Immo, voici ce que je cherche :':'السلام عليكم Urban Immo، هذا ما أبحث عنه :','Commune':'البلدية','Budget minimum':'الميزانية الدنيا','Budget maximum':'الميزانية القصوى','Surface minimale':'المساحة الدنيا','État du bien':'حالة العقار','Documents du bien':'وثائق العقار','Conditions de vente':'شروط البيع','Commodités':'المزايا','Source : site web (ma recherche)':'المصدر : الموقع الإلكتروني (طلب بحث)'};
+var TAR={'Wilaya':'الولاية','Alger-Centre':'الجزائر الوسطى','Sidi M\'Hamed':'سيدي امحمد','El Madania':'المدنية','Hamma-Anassers':'الحامة العناصر','Bab El Oued':'باب الوادي','Bologhine':'بولوغين','Casbah':'القصبة','Oued Koriche':'وادي قريش','Bir Mourad Raïs':'بئر مراد رايس','El Biar':'الأبيار','Bouzareah':'بوزريعة','Birkhadem':'برخادم','El Harrach':'الحراش','Baraki':'براقي','Oued Smar':'وادي السمار','Bourouba':'بوروبة','Hussein Dey':'حسين داي','Kouba':'القبة','Bachdjerrah':'باش جراح','Dar El Beïda':'الدار البيضاء','Bab Ezzouar':'باب الزوار','Ben Aknoun':'بن عكنون','Dely Ibrahim':'دالي إبراهيم','El Hammamet':'الحمامات','Raïs Hamidou':'رايس حميدو','Djasr Kasentina':'جسر قسنطينة','El Mouradia':'المرادية','Hydra':'حيدرة','Mohammadia':'المحمدية','Bordj El Kifan':'برج الكيفان','El Magharia':'المقرية','Beni Messous':'بني مسوس','Les Eucalyptus':'الأوكاليبتوس','Birtouta':'بئر توتة','Tessala El Merdja':'تسالة المرجة','Ouled Chebel':'أولاد شبل','Sidi Moussa':'سيدي موسى','Aïn Taya':'عين طاية','Bordj El Bahri':'برج البحري','El Marsa':'المرسى','H\'raoua':'الهراوة','Rouïba':'الرويبة','Reghaia':'الرغاية','Aïn Benian':'عين البنيان','Staoueli':'سطاوالي','Zeralda':'زرالدة','Mahelma':'المحالمة','Rahmania':'الرحمانية','Souidania':'السويدانية','Chéraga':'الشراقة','Ouled Fayet':'أولاد فايت','El Achour':'العاشور','Draria':'الدرارية','Douera':'الدويرة','Baba Hassen':'بابا حسن','Khraicia':'الخرايسية','Saoula':'السحاولة','Aucune commune enregistrée':'لا توجد بلدية مسجلة','Toutes les wilayas':'كل الولايات','Adrar':'أدرار','Chlef':'الشلف','Laghouat':'الأغواط','Oum El Bouaghi':'أم البواقي','Batna':'باتنة','Béjaïa':'بجاية','Biskra':'بسكرة','Béchar':'بشار','Blida':'البليدة','Bouira':'البويرة','Tamanrasset':'تمنراست','Tébessa':'تبسة','Tlemcen':'تلمسان','Tiaret':'تيارت','Tizi Ouzou':'تيزي وزو','Alger':'الجزائر','Djelfa':'الجلفة','Jijel':'جيجل','Sétif':'سطيف','Saïda':'سعيدة','Skikda':'سكيكدة','Sidi Bel Abbès':'سيدي بلعباس','Annaba':'عنابة','Guelma':'قالمة','Constantine':'قسنطينة','Médéa':'المدية','Mostaganem':'مستغانم','M\'Sila':'المسيلة','Mascara':'معسكر','Ouargla':'ورقلة','Oran':'وهران','El Bayadh':'البيض','Illizi':'إليزي','Bordj Bou Arréridj':'برج بوعريريج','Boumerdès':'بومرداس','El Tarf':'الطارف','Tindouf':'تندوف','Tissemsilt':'تيسمسيلت','El Oued':'الوادي','Khenchela':'خنشلة','Souk Ahras':'سوق أهراس','Tipaza':'تيبازة','Mila':'ميلة','Aïn Defla':'عين الدفلى','Naâma':'النعامة','Aïn Témouchent':'عين تموشنت','Ghardaïa':'غرداية','Relizane':'غليزان','Timimoun':'تيميمون','Bordj Badji Mokhtar':'برج باجي مختار','Ouled Djellal':'أولاد جلال','Béni Abbès':'بني عباس','In Salah':'عين صالح','In Guezzam':'عين قزام','Touggourt':'تقرت','Djanet':'جانت','El M\'Ghair':'المغير','El Menia':'المنيعة',Nouveau:'جديد','Prix réduit':'سعر مخفّض',Vendu:'مباع',Loué:'مؤجَّر','Tous':'الكل','Vente':'بيع','Location':'كراء','Location vacances':'كراء موسمي','Acheter ou louer':'شراء أو كراء','Acheter':'شراء','Louer':'كراء','Vacances':'عطلات','Appartement':'شقة','Duplex':'دوبلكس','Villa':'فيلا','Niveau de villa':'طابق من فيلا','Immeuble':'عمارة','Local commercial':'محل تجاري','Local':'محل تجاري','Bureau':'مكتب','Dépôt / Hangar':'مستودع / هنغار','Terrain':'أرض','Ferme':'مزرعة','Habitat':'السكن','Commerce et professionnel':'تجاري ومهني','Terrains':'أراضٍ','Studio':'ستوديو','Neuf':'جديد','Bon état':'حالة جيدة','À rénover':'يحتاج ترميماً','En construction':'قيد الإنجاز','Semi-fini':'شبه منتهي','Acte notarié':'عقد موثَّق','Livret foncier':'دفتر عقاري','Acte administratif':'عقد إداري','Permis de construire':'رخصة البناء','Certificat de conformité':'شهادة المطابقة','Décision d’attribution':'مقرر استفادة','Prix négociable':'السعر قابل للتفاوض','Facilités de paiement':'تسهيلات في الدفع','Crédit bancaire possible':'قرض بنكي ممكن','Dans le bien':'داخل العقار','Résidence':'الإقامة','Autour du bien':'محيط العقار','M DA':'مليون دج','DA':'دج','/mois':'/شهر','/nuit':'/ليلة','m²':'م²','Choisissez Vente ou Location':'اختاروا بيعاً أو كراءً','Tous les types':'كل الأنواع','Tous types':'كل الأنواع','Toutes les communes':'كل البلديات','Tous budgets':'كل الميزانيات','Aucun minimum':'بدون حد أدنى','Aucun maximum':'بدون حد أقصى','Toutes surfaces':'كل المساحات','Tous les états':'كل الحالات','Recommandés':'الموصى بها','Prix croissant':'السعر تصاعدياً','Prix décroissant':'السعر تنازلياً','Surface décroissante':'المساحة تنازلياً','Peu importe':'لا يهم','Transaction':'المعاملة','Type':'النوع','Surface':'المساحة','Étage':'الطابق','État':'الحالة','Documents':'الوثائق','Conditions':'الشروط','Bonjour Urban Immo, voici ce que je cherche :':'السلام عليكم Urban Immo، هذا ما أبحث عنه :','Commune':'البلدية','Budget minimum':'الميزانية الدنيا','Budget maximum':'الميزانية القصوى','Surface minimale':'المساحة الدنيا','État du bien':'حالة العقار','Documents du bien':'وثائق العقار','Conditions de vente':'شروط البيع','Commodités':'المزايا','Source : site web (ma recherche)':'المصدر : الموقع الإلكتروني (طلب بحث)'};
 function trFloor(f){f=String(f||'');var m;
  if(/^rez/i.test(f))return 'الطابق الأرضي';
  if(m=f.match(/^(\d+)\s*(?:e|er|ème)\s*étage/i))return 'الطابق '+m[1];
@@ -707,7 +723,7 @@ var AR_EX={
 9:{title:'طابق من فيلا بمدخل مستقل',loc:'المرسى',text:'طابق من فيلا بمدخل مستقل وتراس، في حي سكني هادئ.'},
 10:{title:'ستوديو مؤثَّث للطالب أو الشاب العامل',loc:'باب الزوار',text:'ستوديو مؤثَّث ومجهّز بمصعد، والترامواي على بعد خطوات. متاح بسرعة.'},
 8:{title:'محل تجاري في شارع نشيط',loc:'برج الكيفان',text:'واجهة على شارع كثير المارة، قرب الترامواي، وعلى بعد خطوات من السوق.'}};
-PROPS.forEach(function(p){if(p.example&&AR_EX[p.id])Object.assign(p,AR_EX[p.id]);});
+PROPS.forEach(function(p){if(p.example&&AR_EX[p.id]){p.commune=(p.loc||'').split(',')[0].trim();Object.assign(p,AR_EX[p.id]);}});
 </script>
 
 <script>
@@ -901,72 +917,105 @@ const CONDS=['Neuf','Bon état','À rénover','En construction','Semi-fini'];
 const DOCS=['Acte notarié','Livret foncier','Acte administratif','Permis de construire','Certificat de conformité','Décision d’attribution'];
 const TERMS=['Prix négociable','Facilités de paiement','Crédit bancaire possible'];
 const AMG=[['Dans le bien',['ascenseur','balcon','terrasse','jardin','garage','parking','cave','cuisine','clim','chauffage','gaz','meuble','vue']],['Résidence',['cloture','secure','gardien','calme']],['Autour du bien',['tram','metro','mosquee','commerces','ecoles','hopital','mer']]];
+/* Wilayas classées de la plus peuplée à la moins peuplée (ordre approximatif) */
+const WILAYAS=["Alger", "Sétif", "Oran", "Batna", "Tizi Ouzou", "Djelfa", "Chlef", "Blida", "M'Sila", "Tlemcen", "Constantine", "Béjaïa", "Skikda", "Tiaret", "Médéa", "Mascara", "Boumerdès", "Aïn Defla", "Biskra", "Mostaganem", "Relizane", "Bouira", "Annaba", "Jijel", "Bordj Bou Arréridj", "Sidi Bel Abbès", "Tipaza", "Ouargla", "Oum El Bouaghi", "Tébessa", "El Oued", "Laghouat", "Souk Ahras", "Mila", "Khenchela", "Guelma", "Saïda", "Tissemsilt", "El Tarf", "Ghardaïa", "Aïn Témouchent", "Adrar", "El Bayadh", "Béchar", "Naâma", "Tamanrasset", "Tindouf", "Illizi", "Touggourt", "Ouled Djellal", "Timimoun", "El Menia", "Bordj Badji Mokhtar", "Béni Abbès", "In Salah", "In Guezzam", "Djanet", "El M'Ghair"];
+const TOPN=12;
+/* Communes connues : Alger en entier ; pour les autres wilayas, les communes viennent de vos biens */
+const COMM={'Alger':["Alger-Centre", "Sidi M'Hamed", "El Madania", "Hamma-Anassers", "Bab El Oued", "Bologhine", "Casbah", "Oued Koriche", "Bir Mourad Raïs", "El Biar", "Bouzareah", "Birkhadem", "El Harrach", "Baraki", "Oued Smar", "Bourouba", "Hussein Dey", "Kouba", "Bachdjerrah", "Dar El Beïda", "Bab Ezzouar", "Ben Aknoun", "Dely Ibrahim", "El Hammamet", "Raïs Hamidou", "Djasr Kasentina", "El Mouradia", "Hydra", "Mohammadia", "Bordj El Kifan", "El Magharia", "Beni Messous", "Les Eucalyptus", "Birtouta", "Tessala El Merdja", "Ouled Chebel", "Sidi Moussa", "Aïn Taya", "Bordj El Bahri", "El Marsa", "H'raoua", "Rouïba", "Reghaia", "Aïn Benian", "Staoueli", "Zeralda", "Mahelma", "Rahmania", "Souidania", "Chéraga", "Ouled Fayet", "El Achour", "Draria", "Douera", "Baba Hassen", "Khraicia", "Saoula"]};
 const BUDGETS={'Vente':[5,8,10,12,15,20,25,30,40,50,70,100,150,200,300].map(m=>m*1e6),'Location':[20,30,40,50,70,100,150,200,300].map(k=>k*1e3),'Location vacances':[3,5,8,10,15,20,30].map(k=>k*1e3)};
 const bl=(v,d)=>d==='Vente'?(v/1e6)+' '+T('M DA'):fmt(v)+' '+T('DA');
 const M2S=[30,50,70,90,120,150,200,300,500];
 function norm(p){
   p.deal=p.deal||'Vente';p.wilaya=p.wilaya||'Alger';if(p.type==='Local')p.type='Local commercial';
   p.layout=p.layout||(LAYTYPES.includes(p.type)&&p.rooms>0?(p.rooms>=6?'F6+':'F'+p.rooms):'');
-  p.cond=p.cond||'';p.docs=p.docs||[];p.terms=p.terms||[];p.commune=(p.loc||'').split(',')[0].trim();return p;
+  p.cond=p.cond||'';p.docs=p.docs||[];p.terms=p.terms||[];p.commune=p.commune||(p.loc||'').split(',')[0].trim();return p;
 }
-const state={deal:'',wil:'',type:'',loc:'',min:0,max:0,lay:new Set(),m2:0,cond:'',docs:new Set(),terms:new Set(),am:new Set(),sort:''};
+const state={deal:new Set(),type:new Set(),wil:new Set(),loc:new Set(),min:0,max:0,lay:new Set(),m2:0,cond:new Set(),docs:new Set(),terms:new Set(),am:new Set(),sort:''};
+const SETS=['deal','type','wil','loc','lay','cond','docs','terms','am'];
 const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
-const typeOpts=all=>opt('',all)+TYPES.map(([g,l])=>`<optgroup label="${esc(T(g))}">${l.map(t=>opt(t,T(t))).join('')}</optgroup>`).join('');
+const oneDeal=()=>state.deal.size===1?[...state.deal][0]:'';
 const budgetOpts=(deal,all,cur)=>deal?opt('',all)+BUDGETS[deal].map(v=>opt(v,bl(v,deal),+cur===v)).join(''):opt('',T('Choisissez Vente ou Location'));
-function mkChip(key,label,set,icon){
-  const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=key;b.setAttribute('aria-pressed','false');b.innerHTML=(icon||'')+esc(label);
-  b.addEventListener('click',()=>{set.has(key)?set.delete(key):set.add(key);syncUI();update();});return b;
+function mkChip(key,label,set,o){
+  o=o||{};const b=document.createElement('button');b.type='button';b.className='chip'+(o.zero?' zero':'');b.dataset.k=key;b.setAttribute('aria-pressed',set.has(key)?'true':'false');
+  b.innerHTML=(o.icon||'')+esc(label)+(o.n!=null?`<span class="n">${o.n}</span>`:'');
+  b.addEventListener('click',()=>{set.has(key)?set.delete(key):set.add(key);if(o.after)o.after();syncUI();update();});return b;
 }
-/* construction unique */
-$('#f-deal').append(...['',...DEALS].map(d=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=d;b.setAttribute('aria-pressed','false');b.textContent=T(d||'Tous');
-  b.onclick=()=>{state.deal=d;state.min=0;state.max=0;syncUI();update();};return b;}));
+/* chips à choix multiple, construits une seule fois */
+DEALS.forEach(k=>$('#f-deal').appendChild(mkChip(k,T(k),state.deal,{after:()=>{if(state.deal.size!==1){state.min=0;state.max=0;}}})));
+TYPES.forEach(([g,l])=>{const h=document.createElement('div');h.className='sub';h.textContent=T(g);const c=document.createElement('div');c.className='chips';
+  l.forEach(k=>c.appendChild(mkChip(k,T(k),state.type)));$('#type-chips').append(h,c);});
 LAYOUTS.forEach(k=>$('#lay-chips').appendChild(mkChip(k,T(k),state.lay)));
+CONDS.forEach(k=>$('#cond-chips').appendChild(mkChip(k,T(k),state.cond)));
 DOCS.forEach(k=>$('#docs-chips').appendChild(mkChip(k,T(k),state.docs)));
 TERMS.forEach(k=>$('#terms-chips').appendChild(mkChip(k,T(k),state.terms)));
 AMG.forEach(([g,ks])=>{const h=document.createElement('div');h.className='gl';h.textContent=T(g);const c=document.createElement('div');c.className='chips';c.setAttribute('role','group');c.setAttribute('aria-label',T(g));
-  ks.forEach(k=>c.appendChild(mkChip(k,AM[k][0],state.am,ico(k))));$('#am-groups').append(h,c);});
-$('#f-type').innerHTML=typeOpts(T('Tous les types'));
+  ks.forEach(k=>c.appendChild(mkChip(k,AM[k][0],state.am,{icon:ico(k)})));$('#am-groups').append(h,c);});
 $('#f-m2').innerHTML=opt('0',T('Toutes surfaces'))+M2S.map(v=>opt(v,v+' '+T('m²')+' +')).join('');
-$('#f-cond').innerHTML=opt('',T('Tous les états'))+CONDS.map(c=>opt(c,T(c))).join('');
 $('#f-sort').innerHTML=opt('',T('Recommandés'))+opt('pa',T('Prix croissant'))+opt('pd',T('Prix décroissant'))+opt('sm',T('Surface décroissante'));
+/* recherche rapide (en haut de page) */
+const qTypeOpts=()=>opt('',T('Tous types'))+TYPES.map(([g,l])=>`<optgroup label="${esc(T(g))}">${l.map(t=>opt(t,T(t))).join('')}</optgroup>`).join('');
 $('#q-deal').innerHTML=opt('',T('Acheter ou louer'))+opt('Vente',T('Acheter'),true)+opt('Location',T('Louer'))+opt('Location vacances',T('Vacances'));
-$('#q-type').innerHTML=typeOpts(T('Tous types'));
+$('#q-type').innerHTML=qTypeOpts();
 $('#q-am').innerHTML=opt('',T('Peu importe'))+AMG.map(([g,ks])=>`<optgroup label="${esc(T(g))}">${ks.map(k=>opt(k,AM[k][0])).join('')}</optgroup>`).join('');
 const qBud=()=>{$('#q-budget').innerHTML=budgetOpts($('#q-deal').value,T('Tous budgets'));};
 $('#q-deal').onchange=qBud;qBud();
-function refreshLocs(){
-  const w=[...new Set(PROPS.map(p=>p.wilaya))].sort((a,b)=>a.localeCompare(b));
-  if(state.wil&&!w.includes(state.wil))state.wil='';
-  $('#f-wil').innerHTML=opt('',T('Toutes les wilayas'))+w.map(x=>opt(x,T(x))).join('');$('#f-wil').value=state.wil;$('#wil-box').hidden=w.length<2;
-  const l=[...new Set(PROPS.filter(p=>!state.wil||p.wilaya===state.wil).map(p=>p.commune).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  if(state.loc&&!l.includes(state.loc))state.loc='';
-  $('#f-loc').innerHTML=opt('',T('Toutes les communes'))+l.map(x=>opt(x,x)).join('');$('#f-loc').value=state.loc;}
+/* wilayas (toutes, de la plus grande à la plus petite) et communes */
+function countBy(f){const m={};PROPS.forEach(p=>{const k=f(p);m[k]=(m[k]||0)+1;});return m;}
+function buildWil(){
+  const cnt=countBy(p=>p.wilaya);
+  $('#wil-top').innerHTML='';$('#wil-rest').innerHTML='';
+  WILAYAS.forEach((w,i)=>{
+    const c=cnt[w]||0;
+    const chip=mkChip(w,T(w),state.wil,{n:c||null,zero:!c,after:buildLocs});
+    (i<TOPN?$('#wil-top'):$('#wil-rest')).appendChild(chip);
+  });
+}
+function buildLocs(){
+  const box=$('#loc-chips');box.innerHTML='';
+  const cnt={};PROPS.forEach(p=>{if(p.commune){const k=p.wilaya+'|'+p.commune;cnt[k]=(cnt[k]||0)+1;}});
+  const ws=state.wil.size?WILAYAS.filter(w=>state.wil.has(w)):[...new Set(PROPS.map(p=>p.wilaya))];
+  let shown=0;
+  ws.forEach(w=>{
+    const base=COMM[w]||[];
+    const extra=[...new Set(PROPS.filter(p=>p.wilaya===w&&p.commune&&!base.includes(p.commune)).map(p=>p.commune))];
+    const list=base.concat(extra).map(c=>({c,n:cnt[w+'|'+c]||0})).sort((a,b)=>b.n-a.n||a.c.localeCompare(b.c));
+    if(!state.wil.size&&!list.some(x=>x.n))return;
+    const h=document.createElement('div');h.className='sub';h.textContent=T(w);
+    const sc=document.createElement('div');sc.className='chips'+(list.length>14?' scrollbox':'');
+    list.filter(x=>state.wil.size||x.n).forEach(x=>{sc.appendChild(mkChip(x.c,T(x.c),state.loc,{n:x.n||null,zero:!x.n}));shown++;});
+    box.append(h,sc);
+  });
+  if(state.wil.size&&!shown)box.innerHTML='<p style="color:var(--muted);margin:6px 0">'+esc(T('Aucune commune enregistrée'))+'</p>';
+  /* retirer les communes qui ne sont plus affichées */
+  const vis=new Set([...box.querySelectorAll('.chip')].map(c=>c.dataset.k));[...state.loc].forEach(k=>{if(!vis.has(k))state.loc.delete(k);});
+  $('#loc-box').hidden=!shown&&!state.wil.size;
+}
+function refreshLocs(){buildWil();buildLocs();syncUI();}
 function syncUI(){
-  $$('#f-deal .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k===state.deal));
-  $('#f-type').value=state.type;$('#f-loc').value=state.loc;
-  $('#f-min').innerHTML=budgetOpts(state.deal,T('Aucun minimum'),state.min);$('#f-max').innerHTML=budgetOpts(state.deal,T('Aucun maximum'),state.max);
-  $('#f-min').disabled=$('#f-max').disabled=!state.deal;
-  $('#f-m2').value=String(state.m2);$('#f-cond').value=state.cond;$('#f-sort').value=state.sort;
-  $('#lay-box').hidden=!!state.type&&!LAYTYPES.includes(state.type);
-  $$('#lay-chips .chip').forEach(c=>c.setAttribute('aria-pressed',state.lay.has(c.dataset.k)));
-  $$('#docs-chips .chip').forEach(c=>c.setAttribute('aria-pressed',state.docs.has(c.dataset.k)));
-  $$('#terms-chips .chip').forEach(c=>c.setAttribute('aria-pressed',state.terms.has(c.dataset.k)));
-  $$('#am-groups .chip').forEach(c=>c.setAttribute('aria-pressed',state.am.has(c.dataset.k)));
-  const n=(state.m2?1:0)+(state.cond?1:0)+state.docs.size+state.terms.size+state.am.size;
+  const d=oneDeal();
+  $$('#f-deal .chip,#type-chips .chip,#wil-top .chip,#wil-rest .chip,#loc-chips .chip,#lay-chips .chip,#cond-chips .chip,#docs-chips .chip,#terms-chips .chip,#am-groups .chip').forEach(c=>{
+const id=c.closest('#f-deal,#type-chips,#wil-top,#wil-rest,#loc-chips,#lay-chips,#cond-chips,#docs-chips,#terms-chips,#am-groups').id;
+    const set={'f-deal':'deal','type-chips':'type','wil-top':'wil','wil-rest':'wil','loc-chips':'loc','lay-chips':'lay','cond-chips':'cond','docs-chips':'docs','terms-chips':'terms','am-groups':'am'}[id];
+    c.setAttribute('aria-pressed',state[set].has(c.dataset.k));
+  });
+  $('#f-min').innerHTML=budgetOpts(d,T('Aucun minimum'),state.min);$('#f-max').innerHTML=budgetOpts(d,T('Aucun maximum'),state.max);
+  $('#f-min').disabled=$('#f-max').disabled=!d;
+  $('#f-m2').value=String(state.m2);$('#f-sort').value=state.sort;
+  $('#lay-box').hidden=state.type.size>0&&![...state.type].some(t=>LAYTYPES.includes(t));
+  const n=(state.m2?1:0)+state.cond.size+state.docs.size+state.terms.size+state.am.size;
   $('#more-n').hidden=!n;$('#more-n').textContent=n;
 }
-const resetState=()=>{Object.assign(state,{deal:'',wil:'',type:'',loc:'',min:0,max:0,m2:0,cond:'',sort:''});['lay','docs','terms','am'].forEach(k=>state[k].clear());};
-[['#f-type','type'],['#f-loc','loc'],['#f-cond','cond'],['#f-sort','sort']].forEach(([id,k])=>$(id).onchange=e=>{state[k]=e.target.value;syncUI();update();});
-$('#f-wil').onchange=e=>{state.wil=e.target.value;state.loc='';refreshLocs();update();};
+const resetState=()=>{SETS.forEach(k=>state[k].clear());Object.assign(state,{min:0,max:0,m2:0,sort:''});};
 $('#f-min').onchange=e=>{state.min=+e.target.value||0;update()};
 $('#f-max').onchange=e=>{state.max=+e.target.value||0;update()};
 $('#f-m2').onchange=e=>{state.m2=+e.target.value||0;syncUI();update()};
-$('#reset').onclick=()=>{resetState();refreshLocs();syncUI();update();};
+$('#f-sort').onchange=e=>{state.sort=e.target.value;syncUI();update()};
+$('#reset').onclick=()=>{resetState();buildLocs();syncUI();update();};
 $('#qs').addEventListener('submit',e=>{
   e.preventDefault();resetState();
-  state.deal=$('#q-deal').value;state.type=$('#q-type').value;state.max=+$('#q-budget').value||0;
+  if($('#q-deal').value)state.deal.add($('#q-deal').value);if($('#q-type').value)state.type.add($('#q-type').value);state.max=+$('#q-budget').value||0;
   if($('#q-am').value)state.am.add($('#q-am').value);
-  syncUI();update(true);
+  buildLocs();syncUI();update(true);
   $('#biens').scrollIntoView({behavior:reduced?'auto':'smooth'});
 });
 syncUI();
@@ -1000,30 +1049,32 @@ function card(p,i,enter){
       </div>
     </div></article>`;
 }
+const hasAny=(set,v)=>!set.size||set.has(v);
 function filtered(){
-  const L=PROPS.filter(p=>(!state.deal||p.deal===state.deal)&&(!state.wil||p.wilaya===state.wil)&&(!state.type||p.type===state.type)&&(!state.loc||p.commune===state.loc)
-    &&(!state.min||p.price>=state.min)&&(!state.max||p.price<=state.max)&&(!state.lay.size||state.lay.has(p.layout))
-    &&(p.m2>=state.m2)&&(!state.cond||p.cond===state.cond)
+  const L=PROPS.filter(p=>hasAny(state.deal,p.deal)&&hasAny(state.type,p.type)&&hasAny(state.wil,p.wilaya)&&hasAny(state.loc,p.commune)&&hasAny(state.cond,p.cond)
+    &&(!state.min||p.price>=state.min)&&(!state.max||p.price<=state.max)&&hasAny(state.lay,p.layout)&&(p.m2>=state.m2)
     &&[...state.docs].every(k=>p.docs.includes(k))&&[...state.terms].every(k=>p.terms.includes(k))&&[...state.am].every(k=>p.am.includes(k)));
   if(state.sort==='pa')L.sort((a,b)=>a.price-b.price);else if(state.sort==='pd')L.sort((a,b)=>b.price-a.price);else if(state.sort==='sm')L.sort((a,b)=>b.m2-a.m2);
   return L;
 }
 function reqMsg(){
   const L=[T('Bonjour Urban Immo, voici ce que je cherche :')];
+  const j=(set,f)=>[...set].map(f||(x=>x)).join(', ');
   const add=(k,v)=>{if(v)L.push(T(k)+' : '+v);};
-  add('Transaction',state.deal&&T(state.deal));
-  add('Type',[state.type&&T(state.type),[...state.lay].map(x=>T(x)).join('/')].filter(Boolean).join(' '));
-  add('Wilaya',state.wil&&T(state.wil));add('Commune',state.loc);
-  add('Budget minimum',state.min&&bl(state.min,state.deal));add('Budget maximum',state.max&&bl(state.max,state.deal));
-  add('Surface minimale',state.m2&&state.m2+' '+T('m²'));add('État du bien',state.cond&&T(state.cond));
-  add('Documents du bien',[...state.docs].map(x=>T(x)).join(', '));add('Conditions de vente',[...state.terms].map(x=>T(x)).join(', '));
-  add('Commodités',[...state.am].map(k=>AM[k][0]).join(', '));
+  const d=oneDeal();
+  add('Transaction',j(state.deal,x=>T(x)));
+  add('Type',[j(state.type,x=>T(x)),[...state.lay].map(x=>T(x)).join('/')].filter(Boolean).join(' '));
+  add('Wilaya',j(state.wil,x=>T(x)));add('Commune',j(state.loc,x=>T(x)));
+  add('Budget minimum',state.min&&bl(state.min,d));add('Budget maximum',state.max&&bl(state.max,d));
+  add('Surface minimale',state.m2&&state.m2+' '+T('m²'));add('État du bien',j(state.cond,x=>T(x)));
+  add('Documents du bien',j(state.docs,x=>T(x)));add('Conditions de vente',j(state.terms,x=>T(x)));
+  add('Commodités',j(state.am,k=>AM[k][0]));
   L.push(T('Source : site web (ma recherche)'));return L.join('\n');
 }
 let first=true;
 function draw(enter){
   const list=filtered();
-  const any=state.sort||state.deal||state.wil||state.type||state.loc||state.min||state.max||state.lay.size||state.m2||state.cond||state.docs.size||state.terms.size||state.am.size;
+  const any=state.sort||state.min||state.max||state.m2||SETS.some(k=>state[k].size);
   $('#count').textContent=!PROPS.length?'':list.length===0?'لا يوجد عقار مطابق':(list.length+(any?' عقار مطابق':' عقار متاح'));
   $('#reset').hidden=!any;
   $('#reqBtn').href='https://wa.me/213552034671?text='+encodeURIComponent(reqMsg());

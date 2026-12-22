@@ -332,7 +332,7 @@ dialog::backdrop{background:rgba(8,24,15,.65);backdrop-filter:blur(5px)}
         <label class="fl" for="pf-wilaya">Wilaya<select id="pf-wilaya"></select></label>
       </div>
       <div class="g2">
-        <label class="fl" for="pf-loc">Quartier / commune<input id="pf-loc" placeholder="Bordj El Kifan, centre"></label>
+        <label class="fl" for="pf-loc">Quartier / commune<input id="pf-loc" list="pf-comm" placeholder="Bordj El Kifan, centre"><datalist id="pf-comm"></datalist></label>
         <label class="fl" for="pf-price"><span id="pf-price-l">Prix (DA)</span><input id="pf-price" type="number" min="0" step="1000" inputmode="numeric" placeholder="24500000"></label>
       </div>
       <div class="g2">
@@ -463,6 +463,7 @@ const DOCS=['Acte notarié','Livret foncier','Acte administratif','Permis de con
 const TERMS=['Prix négociable','Facilités de paiement','Crédit bancaire possible'];
 const UNIT={'Vente':'DA','Location':'DA / mois','Location vacances':'DA / nuit'};
 const WILAYAS=["Adrar", "Chlef", "Laghouat", "Oum El Bouaghi", "Batna", "Béjaïa", "Biskra", "Béchar", "Blida", "Bouira", "Tamanrasset", "Tébessa", "Tlemcen", "Tiaret", "Tizi Ouzou", "Alger", "Djelfa", "Jijel", "Sétif", "Saïda", "Skikda", "Sidi Bel Abbès", "Annaba", "Guelma", "Constantine", "Médéa", "Mostaganem", "M'Sila", "Mascara", "Ouargla", "Oran", "El Bayadh", "Illizi", "Bordj Bou Arréridj", "Boumerdès", "El Tarf", "Tindouf", "Tissemsilt", "El Oued", "Khenchela", "Souk Ahras", "Tipaza", "Mila", "Aïn Defla", "Naâma", "Aïn Témouchent", "Ghardaïa", "Relizane", "Timimoun", "Bordj Badji Mokhtar", "Ouled Djellal", "Béni Abbès", "In Salah", "In Guezzam", "Touggourt", "Djanet", "El M'Ghair", "El Menia"];
+const COMM={'Alger':["Alger-Centre", "Sidi M'Hamed", "El Madania", "Hamma-Anassers", "Bab El Oued", "Bologhine", "Casbah", "Oued Koriche", "Bir Mourad Raïs", "El Biar", "Bouzareah", "Birkhadem", "El Harrach", "Baraki", "Oued Smar", "Bourouba", "Hussein Dey", "Kouba", "Bachdjerrah", "Dar El Beïda", "Bab Ezzouar", "Ben Aknoun", "Dely Ibrahim", "El Hammamet", "Raïs Hamidou", "Djasr Kasentina", "El Mouradia", "Hydra", "Mohammadia", "Bordj El Kifan", "El Magharia", "Beni Messous", "Les Eucalyptus", "Birtouta", "Tessala El Merdja", "Ouled Chebel", "Sidi Moussa", "Aïn Taya", "Bordj El Bahri", "El Marsa", "H'raoua", "Rouïba", "Reghaia", "Aïn Benian", "Staoueli", "Zeralda", "Mahelma", "Rahmania", "Souidania", "Chéraga", "Ouled Fayet", "El Achour", "Draria", "Douera", "Baba Hassen", "Khraicia", "Saoula"]};
 let biensReady=true;
 const STATUS = ['nouveau','contacté','rdv confirmé','visite faite','clos','perdu'];
 const STATUS_LABEL = {'nouveau':'Nouveau','contacté':'Contacté','rdv confirmé':'RDV confirmé','visite faite':'Visite faite','clos':'Clos (vendu)','perdu':'Perdu'};
@@ -669,6 +670,8 @@ $('#pf-layout').innerHTML='<option value="">Sans objet (terrain, local…)</opti
 $('#pf-cond').innerHTML='<option value="">Non précisé</option>'+CONDS.map(t=>`<option>${t}</option>`).join('');
 const layRooms={Studio:1,F1:1,F2:2,F3:3,F4:4,F5:5,'F6+':6};
 $('#pf-wilaya').innerHTML=WILAYAS.map((w,i)=>`<option value="${esc(w)}">${String(i+1).padStart(2,'0')} - ${esc(w)}</option>`).join('');
+const commOpts=()=>{$('#pf-comm').innerHTML=(COMM[$('#pf-wilaya').value]||[]).map(c=>`<option value="${esc(c)}">`).join('');};
+$('#pf-wilaya').onchange=commOpts;
 $('#pf-layout').onchange=e=>{if(layRooms[e.target.value])$('#pf-rooms').value=layRooms[e.target.value];};
 $('#pf-deal').onchange=()=>{$('#pf-price-l').textContent='Prix ('+UNIT[$('#pf-deal').value]+')';};
 $('#pf-type').onchange=()=>{const ok=LAYTYPES.includes($('#pf-type').value);$('#pf-layout').disabled=!ok;if(!ok)$('#pf-layout').value='';};
@@ -685,7 +688,7 @@ function openPropDlg(p){
   $('#dpTitle').textContent=p?'Modifier le bien':'Nouveau bien';
   const v=Object.assign({deal:'Vente',wilaya:'Alger',layout:'',cond:'',docs:[],terms:[]},p||{title:'',type:'Appartement',loc:'',price:'',m2:'',rooms:'',floor:'',am:[],description:'',badge:'',sort:0,published:true});
   if(v.type==='Local')v.type='Local commercial';
-  $('#pf-title').value=v.title;$('#pf-deal').value=v.deal||'Vente';$('#pf-wilaya').value=v.wilaya||'Alger';$('#pf-type').value=v.type;$('#pf-layout').value=v.layout||'';$('#pf-cond').value=v.cond||'';$('#pf-type').onchange();$('#pf-deal').onchange();
+  $('#pf-title').value=v.title;$('#pf-deal').value=v.deal||'Vente';$('#pf-wilaya').value=v.wilaya||'Alger';$('#pf-type').value=v.type;$('#pf-layout').value=v.layout||'';$('#pf-cond').value=v.cond||'';$('#pf-type').onchange();$('#pf-deal').onchange();commOpts();
   $$('#pf-docs input').forEach(i=>i.checked=(v.docs||[]).includes(i.value));$$('#pf-terms input').forEach(i=>i.checked=(v.terms||[]).includes(i.value));
   $('#pf-title').value=v.title;$('#pf-loc').value=v.loc;$('#pf-price').value=v.price;$('#pf-m2').value=v.m2;
   $('#pf-rooms').value=v.rooms;$('#pf-floor').value=v.floor;$('#pf-desc').value=v.description;$('#pf-badge').value=v.badge;$('#pf-sort').value=v.sort||0;$('#pf-pub').checked=!!v.published;
